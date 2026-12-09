@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stronger Leaner Faster</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SLF">
+<meta name="theme-color" content="#10212e">
 <meta name="claude:search" content="A 12-week home workout and 5 km running plan using dip bars. Pick a week and day to see the session, tick off exercises, and follow progress with motivating lines. Also a fitness tracker or sub-30 5K training plan.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -54,49 +58,72 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 #session input:checked~span{text-decoration:line-through;color:var(--mute)}
 .note{color:var(--mute);font-size:15px;margin:8px 0}
 #done{color:var(--good);font:800 24px var(--d);margin:12px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px}
+#today{background:var(--run);border-color:var(--run);color:#fff;font-weight:700}
+#checkin{margin-top:14px;background:var(--card);border-radius:14px;padding:18px}
+#checkin .fields{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+#checkin label{display:flex;flex-direction:column;font-size:14px;color:var(--mute)}
+#checkin input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:130px}
+#trend{font-weight:700;margin:10px 0 0}
+.backup{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 </style>
 <section>
-<h2>Your session</h2>
+<div class="top"><h2>Your session</h2><button class="pill" id="today" hidden>Back to today</button></div>
 <div id="progresstext">Sessions completed: 0 of 72</div>
 <div class="bar"><i id="fill"></i></div>
+<p class="note" id="weektext"></p>
 <div class="row weeks" id="weeks" aria-label="Week"></div>
 <div class="row days" id="days" aria-label="Day"></div>
 <div id="session" aria-live="polite">Pick a week and day above.</div>
-<p class="note">Ticks are saved in this browser only. New to running? Skip the easy and speed runs for weeks 1 to 3.</p>
+<div id="checkin"></div>
+<p class="note">New to running? Skip the easy and speed runs for weeks 1 to 3.</p>
+<div class="backup"><span class="note">Progress is saved on this device only. Back up once a week:</span>
+<button class="pill" id="export">Back up</button><button class="pill" id="import">Restore</button>
+<input type="file" id="file" accept=".json,application/json" hidden></div>
 </section>
+
+<style>
+details{border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:800 30px/1 var(--d);color:var(--mute)}
+details[open] summary::after{content:"\2212"}
+summary h2{margin:0}details[open] summary{margin-bottom:12px}
+</style>
 
 <style>
 .ladder{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
 .ladder button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .ladder button[aria-pressed="true"]{border:2px solid var(--lift);font-weight:700}
 </style>
-<section>
-<h2>Dip ladder</h2>
+<details>
+<summary><h2>Dip ladder</h2></summary>
 <p class="note">Tap your current step. You start on full dips (max 5 a set) and rows (max 10 a set), so sets stop 1 to 2 reps short of that. Reps rise in weeks 5 and 9. Move to step 5 once you hit 8 full dips on every set.</p>
 <ol class="ladder" id="ladder"></ol>
 <p>Rows: walk your feet further out, then raise them. Legs: lower for 3 seconds, then add a loaded backpack.</p>
 <p><strong>Safety setup:</strong> use a non-slip floor and test the bars are stable before rowing under them. On dips, keep shoulders down and stop when upper arms are about level with the floor.</p>
-</section>
+</details>
 
 <style>
 .scroll{overflow-x:auto;background:var(--card);border-radius:12px}
 table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}th{color:var(--run)}tr.now{background:var(--bg);font-weight:700}
 </style>
-<section>
-<h2>Road to sub-30</h2>
+<details>
+<summary><h2>Road to sub-30</h2></summary>
 <p>Goal pace is just under 6:00 per km. Easy and long runs should let you speak in full sentences.</p>
 <div class="scroll"><table><thead><tr><th>Week</th><th>Easy</th><th>Speed</th><th>Long</th></tr></thead><tbody id="plan"></tbody></table></div>
 <p><strong>Interval pace:</strong> 5:40 to 5:50 per km (400 m in about 2:17 to 2:20). If that feels all-out in week 2, use your week 1 pace minus 10 to 15 seconds per km.</p>
 <p><strong>Can't run 20 minutes non-stop yet?</strong> Run 2 minutes, walk 1 minute until you can. The goal may take longer than 12 weeks, and that is fine.</p>
-</section>
+</details>
 
 <style>
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .tiles div{background:var(--card);border-radius:12px;padding:14px}
 </style>
-<section>
-<h2>Fuel and recover</h2>
+<details>
+<summary><h2>Fuel and recover</h2></summary>
 <div class="tiles">
 <div><h3>Deficit</h3>About 500 to 750 kcal a day below what you burn. Cutting much harder costs strength and running.</div>
 <div><h3>Protein</h3>About 1.6 g per kg of body weight a day, over 3 to 4 meals.</div>
@@ -108,7 +135,7 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}th{co
 <h3 style="margin-top:20px">Check in weekly</h3>
 <p>Average 3 or more morning weigh-ins, measure your waist, and note reps and run times. No change for 2 weeks: trim about 200 kcal or add 2,000 steps. Losing more than 1 kg a week after the first fortnight: eat more.</p>
 <p><strong>Stop and get help</strong> for chest pain, fainting or unusual breathlessness. See a doctor first if you have a heart, blood pressure or joint condition. Back off if shin, knee or shoulder pain changes how you move or lasts into the next day.</p>
-</section>
+</details>
 <div class="hero"><div class="quote" style="margin:0">Missed a day? Train the next one. Consistency is built by coming back.</div></div>
 </main>
 <script>
@@ -122,9 +149,11 @@ const START=Date.UTC(2026,11,9),now=new Date();
 const names=Array.from({length:7},(_,d)=>new Date(START+d*864e5).toLocaleDateString("en-AU",{weekday:"short",timeZone:"UTC"})),types=["lift","run","lift","run","lift","run","rest"],short=["Lift A","Easy","Lift B","Speed","Lift C","Long","Rest"];
 const lines=["Show up on the ordinary days. They are the ones that count.","One more good rep is how strong gets built.","Slow miles today buy fast miles later.","You do not need to feel ready. Start the warm-up.","Judge the week, not a single weigh-in.","Small, repeated and boring beats big and rare.","Rest is part of the plan. Take it without guilt.","Be the person who finishes what he scheduled."];
 const diff=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-START)/864e5);
-let week=diff<0?0:Math.min(11,Math.floor(diff/7)),day=diff<0||diff>83?0:diff%7;
+const inPlan=diff>=0&&diff<=83,tw=diff<0?0:Math.min(11,Math.floor(diff/7)),td=inPlan?diff%7:0;
+let week=tw,day=td;
 let state={ticks:{},step:3};
 try{const s=JSON.parse(localStorage.getItem("slf-v1"));if(s&&s.ticks)state=s}catch(e){}
+state.checkins||={};
 const save=()=>{try{localStorage.setItem("slf-v1",JSON.stringify(state))}catch(e){}};
 $("quote").textContent=lines[((diff%lines.length)+lines.length)%lines.length];
 const date=(w,d)=>new Date(START+(w*7+d)*864e5).toLocaleDateString("en-AU",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"});
@@ -136,7 +165,23 @@ function items(w,d){
  return {title:"Rest day",note:"Light walk, good food, early night.",list:[]};
 }
 const complete=(w,d)=>{const n=items(w,d).list.length;return n>0&&Array.from({length:n},(_,i)=>state.ticks[w+"-"+d+"-"+i]).every(Boolean)};
-function progress(){let c=0;for(let w=0;w<12;w++)for(let d=0;d<6;d++)if(complete(w,d))c++;$("progresstext").textContent="Sessions completed: "+c+" of 72";$("fill").style.width=c/72*100+"%"}
+function progress(){let c=0;for(let w=0;w<12;w++)for(let d=0;d<6;d++)if(complete(w,d))c++;$("progresstext").textContent="Sessions completed: "+c+" of 72";$("fill").style.width=c/72*100+"%";
+ let n=0;for(let d=0;d<6;d++)if(complete(week,d))n++;
+ $("weektext").textContent=(inPlan&&week===tw?"This week":"Week "+(week+1))+": "+n+" of 6 sessions done."+(n===6?" Full week. Brilliant.":"");
+ $("today").hidden=!inPlan||(week===tw&&day===td)}
+function trend(){
+ const parts=[["kg","kg"],["waist","cm"]].map(([f,u])=>{
+  const cur=(state.checkins[week]||{})[f];if(cur==null)return "";
+  const first=Object.keys(state.checkins).map(Number).sort((a,b)=>a-b).find(w=>state.checkins[w][f]!=null);
+  if(first>=week)return "";const d=Math.round((cur-state.checkins[first][f])*10)/10;
+  return (d>0?"+":"")+d+" "+u+" since week "+(first+1)}).filter(Boolean);
+ $("trend").textContent=parts.join(", ");
+}
+function checkin(){
+ const c=state.checkins[week]||{},f=(k,l,u)=>`<label>${l} (${u})<input type="number" inputmode="decimal" step="0.1" min="0" data-f="${k}" value="${c[k]??""}"></label>`;
+ $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins, then measure your waist.</p><div class="fields">${f("kg","Weight","kg")}${f("waist","Waist","cm")}</div><p id="trend"></p>`;
+ trend();
+}
 function pickers(){
  $("weeks").innerHTML=runs.map((_,w)=>`<button data-w="${w}" aria-pressed="${w===week}">Wk ${w+1}</button>`).join("");
  $("days").innerHTML=names.map((n,d)=>`<button class="${types[d]}" data-d="${d}" aria-pressed="${d===day}">${n}<small>${complete(week,d)?"Done":short[d]}</small><i class="dot"></i></button>`).join("");
@@ -147,12 +192,22 @@ function session(){
  $("session").innerHTML=`<h3>${s.title}</h3><p class="note">${names[day]}, ${date(week,day)}. ${s.note}</p>`+s.list.map((x,i)=>{const k=week+"-"+day+"-"+i;return `<label><input type="checkbox" id="c${i}" data-k="${k}" ${state.ticks[k]?"checked":""}><span>${x[0]}</span><b>${x[1]}</b></label>`}).join("")+(complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
 }
 function ladder(){$("ladder").innerHTML=["Support hold, arms straight, 30 s","Slow lowering only, 3 to 5 s","Feet-assisted dips","Full dips","Paused dips, then add a loaded backpack"].map((t,i)=>`<li><button data-s="${i}" aria-pressed="${i===state.step}">${i+1}. ${t}</button></li>`).join("")}
-const render=()=>{pickers();session();progress()};
+const render=()=>{pickers();session();checkin();progress()};
 $("plan").innerHTML=runs.map((r,w)=>`<tr><td>${w+1}. ${date(w,0)}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
 $("weeks").onclick=e=>{const b=e.target.closest("button");if(b){week=+b.dataset.w;render()}};
 $("days").onclick=e=>{const b=e.target.closest("button");if(b){day=+b.dataset.d;render()}};
 $("session").onchange=e=>{state.ticks[e.target.dataset.k]=e.target.checked;save();const id=e.target.id;render();$(id).focus()};
 $("ladder").onclick=e=>{const b=e.target.closest("button");if(b){state.step=+b.dataset.s;save();ladder()}};
+$("today").onclick=()=>{week=tw;day=td;render()};
+$("checkin").onchange=e=>{const k=e.target.dataset.f;if(!k)return;const v=parseFloat(e.target.value),c=state.checkins[week]||={};
+ if(isNaN(v))delete c[k];else c[k]=v;if(!Object.keys(c).length)delete state.checkins[week];save();trend()};
+$("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:"application/json"}));
+ a.download="slf-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("import").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let s;
+ try{s=JSON.parse(await f.text());if(!s||typeof s.ticks!=="object")throw 0}catch(err){alert("That file is not a valid backup.");return}
+ if(!confirm("Replace the progress on this device with this backup?"))return;
+ state=s;state.checkins||={};save();ladder();render();alert("Progress restored.")};
 ladder();render();
 </script>
 </body>
