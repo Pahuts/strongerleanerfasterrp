@@ -101,7 +101,7 @@ summary h2{margin:0}details[open] summary{margin-bottom:12px}
 .meals b{display:block;font:700 18px var(--d)}.totals{font-weight:700;font-variant-numeric:tabular-nums}
 .shop ul{margin:6px 0 0;padding-left:20px}
 </style>
-<details>
+<details id="mealbox">
 <summary><h2>Meal plan</h2></summary>
 <p class="note">Built from eggs, chicken breast, rice and broccoli, plus olive oil and 2 pieces of fruit a day for the fats and vitamins those four miss. Food weights are cooked.</p>
 <div class="fields" id="mealin"></div>
@@ -206,7 +206,7 @@ function trend(){
 }
 function checkin(){
  const c=state.checkins[week]||{},f=(k,l,u)=>`<label>${l} (${u})<input type="number" inputmode="decimal" step="0.1" min="0" data-f="${k}" value="${c[k]??""}"></label>`;
- $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins, then measure your waist.</p><div class="fields">${f("kg","Weight","kg")}${f("waist","Waist","cm")}</div><p id="trend"></p>`;
+ $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins, then measure your waist.</p><div class="fields">${f("kg","Weight","kg")}${f("waist","Waist","cm")}</div><p id="trend"></p><button class="pill" id="tomeals">See your meal plan</button>`;
  trend();
 }
 function pickers(){
@@ -226,6 +226,7 @@ $("days").onclick=e=>{const b=e.target.closest("button");if(b){day=+b.dataset.d;
 $("session").onchange=e=>{state.ticks[e.target.dataset.k]=e.target.checked;save();const id=e.target.id;render();$(id).focus()};
 $("ladder").onclick=e=>{const b=e.target.closest("button");if(b){state.step=+b.dataset.s;save();ladder()}};
 $("today").onclick=()=>{week=tw;day=td;render()};
+$("checkin").onclick=e=>{if(e.target.id==="tomeals"){$("mealbox").open=true;$("mealbox").scrollIntoView({behavior:"smooth"})}};
 $("checkin").onchange=e=>{const k=e.target.dataset.f;if(!k)return;const v=parseFloat(e.target.value),c=state.checkins[week]||={};
  if(isNaN(v))delete c[k];else c[k]=v;if(!Object.keys(c).length)delete state.checkins[week];save();trend();mealInputs()};
 $("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:"application/json"}));
