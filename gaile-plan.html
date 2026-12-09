@@ -52,6 +52,8 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .graph .grid{stroke:var(--line)}.graph .pace{stroke:var(--mute);stroke-dasharray:4 4}
 .graph .line{fill:none;stroke:var(--good);stroke-width:2.5;stroke-linejoin:round}.graph circle{fill:var(--good)}.graph .now{stroke:var(--card);stroke-width:2}
 .figs{display:flex;flex:none}.fig{width:56px;height:auto}
+.nowfig{border-radius:12px;transition:box-shadow .5s,background-color .5s}
+.nowfig.moving{background-color:rgba(255,138,61,.15);box-shadow:0 0 0 2px var(--accent),0 0 18px rgba(255,138,61,.45)}
 .backup{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 /* Meal plan */
 .targets{font-weight:700;font-variant-numeric:tabular-nums}
@@ -232,7 +234,21 @@ function chart(){
  s+=`<polyline points="${pts.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" class="line"/>`+pts.map((p,i)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${i===pts.length-1?5:3.5}"${i===pts.length-1?' class="now"':""}/>`).join("")+"</svg>";
  const f=Math.max(.6,Math.min(1.5,1+(cur/BODY.start-1)*5));
  const msg=pts.length<2?"Enter your weight to start your line.":`Start ${BODY.start} kg → now ${cur} kg (${d>0?"+":""}${d} kg)`;
- $("chart").innerHTML=`<p class="chartmsg">${msg}</p><div class="chart">${s}<div class="figs">${person(1,"var(--mute)","Start")}${person(f,d<=0?"var(--good)":BODY.up,"Now")}</div></div>`;
+ const cheer=pts.length<2?"":d<0?`Down ${-d} kg. Keep going!`:d===0?"Holding steady. Stick with the plan.":`Up ${d} kg. One week doesn't make a trend: follow the meal plan and keep showing up.`;
+ $("chart").innerHTML=`<p class="chartmsg">${msg}</p>${cheer?`<p class="note">${cheer}</p>`:""}<div class="chart">${s}<div class="figs">${person(1,"var(--mute)","Start")}<div class="nowfig" id="nowfig"></div></div></div>`;
+ animateFig(f,d<=0?"var(--good)":BODY.up);
+}
+// The "Now" figure eases from its last shape to the new one, highlighted while it moves.
+let figF=1,figRun=0;
+function animateFig(to,color){
+ const el=$("nowfig"),from=figF,id=++figRun;
+ if(Math.abs(to-from)<.005||matchMedia("(prefers-reduced-motion: reduce)").matches){figF=to;el.innerHTML=person(to,color,"Now");return}
+ el.innerHTML=person(from,color,"Now");el.classList.add("moving");
+ const t0=performance.now(),dur=1200;
+ const step=now=>{if(id!==figRun)return;const t=Math.min(1,(now-t0)/dur);if(t>=1)return;
+  figF=from+(to-from)*(1-Math.pow(1-t,3));el.innerHTML=person(figF,color,"Now");requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+ setTimeout(()=>{if(id!==figRun)return;figF=to;el.innerHTML=person(to,color,"Now");setTimeout(()=>{if(id===figRun)el.classList.remove("moving")},400)},dur);
 }
 function checkin(){
  const c=state.checkins[week]||{},f=(k,l,u)=>`<label>${l} (${u})<input type="number" inputmode="decimal" step="0.1" min="0" data-f="${k}" value="${c[k]??""}"></label>`;
