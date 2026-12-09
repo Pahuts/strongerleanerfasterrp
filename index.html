@@ -100,6 +100,7 @@ summary h2{margin:0}details[open] summary{margin-bottom:12px}
 .meals{display:grid;gap:8px;margin:14px 0}.meals div,.shop{background:var(--card);border-radius:12px;padding:12px 14px}
 .meals b{display:block;font:700 18px var(--d)}.totals{font-weight:700;font-variant-numeric:tabular-nums}
 .macro{display:block;margin-top:4px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.swaps{margin:8px 0 0;padding:8px 0 0 18px;border-top:1px dashed var(--line);font-size:14px;color:var(--mute)}.swaps li{margin:2px 0}.swaps strong{color:var(--ink);font-weight:600}
 .shop ul{margin:6px 0 0;padding-left:20px}
 </style>
 <section id="mealbox">
@@ -258,18 +259,25 @@ function mealPlan(){
  c=Math.round(c/10)*10;r=Math.round(r/10)*10;const n=meals-1,tsp=Math.round(o/4.5/n*2)/2,tb=tsp*n/3;
  const g=x=>Math.round(x/5)*5,rice=g(r/meals),ch=g(c/n),br=g(broc/n);
  const mac=parts=>parts.reduce((s,[f,q])=>add(s,f,q),[0,0,0,0]);
- const plan=[{name:`${eggs} eggs, ${rice} g rice, 1 fruit${shakes?", 1 protein shake":""}`,m:mac([[FOOD.egg,eggs],[FOOD.rice,rice/100],[FOOD.fruit,1],[FOOD.shake,shakes?1:0]])}];
- for(let i=2;i<=meals;i++)plan.push({name:`${ch} g chicken breast, ${rice} g rice, ${br} g broccoli, ${tsp} tsp olive oil${i===meals?", 1 fruit":""}`,
+ const plan=[{name:`${eggs} eggs, ${rice} g rice, 1 fruit${shakes?", 1 protein shake":""}`,sw:{eggs,rice},m:mac([[FOOD.egg,eggs],[FOOD.rice,rice/100],[FOOD.fruit,1],[FOOD.shake,shakes?1:0]])}];
+ for(let i=2;i<=meals;i++)plan.push({name:`${ch} g chicken breast, ${rice} g rice, ${br} g broccoli, ${tsp} tsp olive oil${i===meals?", 1 fruit":""}`,sw:{ch,rice,br},
   m:mac([[FOOD.chicken,ch/100],[FOOD.rice,rice/100],[FOOD.broc,br/100],[FOOD.oil,tsp*.045],[FOOD.fruit,i===meals?1:0]])});
  if(shakes>1)plan.push({label:"After training",name:"1 protein shake with water",m:FOOD.shake});
  const fmt=x=>`${Math.round(x[0])} kcal · P ${Math.round(x[1])} g · C ${Math.round(x[3])} g · F ${Math.round(x[2])} g`;
  const t=plan.reduce((s,p)=>add(s,p.m,1),[0,0,0,0]);
- const list=plan.map((p,i)=>`<div><b>${p.label||"Meal "+(i+1)}</b>${p.name}<small class="macro">${fmt(p.m)}</small></div>`);
+ // Swaps matched on protein (chicken, eggs) or calories (rice), so the meal's totals stay close.
+ const swaps=s=>{if(!s)return "";const l=[];
+  if(s.eggs)l.push(`<strong>Eggs:</strong> ${g(s.eggs*63)} g plain Greek yogurt`);
+  if(s.ch)l.push(`<strong>Chicken:</strong> ${g(s.ch*31/26)} g white fish or canned tuna in water · ${g(s.ch*31/29)} g lean pork loin or beef · ${g(s.ch*31/25)} g canned sardines (skip the oil)`);
+  if(s.rice)l.push(`<strong>Rice:</strong> ${g(s.rice*130/88)} g potato or sweet potato · ${g(s.rice*130/380)} g dry oats · ${Math.max(1,Math.round(s.rice*1.3/80))} slices wholegrain bread · ${g(s.rice*130/158)} g cooked pasta`);
+  if(s.br)l.push(`<strong>Broccoli:</strong> any green veg, same weight (pechay, kangkong, green beans, cabbage, mixed frozen)`);
+  return `<ul class="swaps">${l.map(x=>`<li>${x}</li>`).join("")}</ul>`};
+ const list=plan.map((p,i)=>`<div><b>${p.label||"Meal "+(i+1)}</b>${p.name}<small class="macro">${fmt(p.m)}</small>${swaps(p.sw)}</div>`);
  $("mealout").innerHTML=`<p class="totals">Daily: ${fmt(t)}</p>`+
  `<p class="note">${m.kcal?"Your calorie target.":"Auto target: about 600 kcal below an active day's needs."} Protein is 1.6 g per kg.</p>`+
  `<div class="meals">${list.join("")}</div>`+
  `<div class="shop"><b>Weekly shopping</b><ul><li>Chicken breast: ${(c/.75*7/1000).toFixed(1)} kg raw</li><li>Eggs: ${eggs*7}</li><li>Rice: ${(r/3*7/1000).toFixed(1)} kg uncooked</li><li>Broccoli: ${(broc*7/1000).toFixed(1)} kg</li><li>Olive oil: about ${Math.round(tb*7*15)} ml</li><li>Fruit: ${fruit*7} pieces, any kind</li>${shakes?`<li>Protein powder: ${shakes*7} scoops</li>`:""}</ul></div>`+
- `<p class="note">P = protein, C = carbs, F = fat. Rice is starch, not sugar: under 1 g of sugar per 100 g. Its carbs fuel your runs. To make it fill you up more: cook it a day ahead and reheat it, or swap half for brown rice. Always eat it with the chicken and broccoli.</p>`+
+ `<p class="note">P = protein, C = carbs, F = fat. Swaps keep each meal's protein and calories about the same; use them 2 to 3 times a week, including fish twice a week. Rice is starch, not sugar: under 1 g of sugar per 100 g. Its carbs fuel your runs. To make it fill you up more: cook it a day ahead and reheat it, or swap half for brown rice. Always eat it with the chicken and broccoli.</p>`+
  `<p class="note">On speed and long run days, move some rice to the meal after your run. Weight flat for 2 weeks? Drop 100 g of rice a day (about 130 kcal). Add milk or yogurt a few times a week for calcium, and change sauces and spices to keep it interesting.</p>`;
 }
 $("mealin").onchange=e=>{const k=e.target.dataset.m;if(!k)return;state.meal||={};const v=parseFloat(e.target.value);if(isNaN(v))delete state.meal[k];else state.meal[k]=v;save();mealPlan()};
