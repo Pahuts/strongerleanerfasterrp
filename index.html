@@ -55,6 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 #session label{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
 #session input{width:22px;height:22px;accent-color:var(--good);flex:none}
 #session label span:first-of-type{flex:1}#session label b{font-variant-numeric:tabular-nums;text-align:right}
+.zone{display:block;font-size:13px;line-height:1.35;color:var(--run);margin-top:2px}
 #session input:checked~span{text-decoration:line-through;color:var(--mute)}
 .note{color:var(--mute);font-size:15px;margin:8px 0}
 #done{color:var(--good);font:800 24px var(--d);margin:12px 0 0}
@@ -123,6 +124,16 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}th{co
 <details>
 <summary><h2>Road to sub-30</h2></summary>
 <p>Goal pace is just under 6:00 per km. Easy and long runs should let you speak in full sentences.</p>
+<h3>Effort zones</h3>
+<p class="note">Jog = zones 1 to 2. Run = zones 3 to 5. No watch? Use the talk test. Effort is out of 10.</p>
+<div class="scroll"><table><thead><tr><th>Zone</th><th>Feel</th><th>Talk test</th><th>% of max heart rate</th></tr></thead><tbody>
+<tr><td>1</td><td>Very easy jog or walk, 2/10</td><td>Chat freely</td><td>50 to 60%</td></tr>
+<tr><td>2</td><td>Easy jog, 3 to 4/10</td><td>Full sentences</td><td>60 to 70%</td></tr>
+<tr><td>3</td><td>Steady run, 5 to 6/10</td><td>Short sentences</td><td>70 to 80%</td></tr>
+<tr><td>4</td><td>Hard run, 7 to 8/10</td><td>A few words</td><td>80 to 90%</td></tr>
+<tr><td>5</td><td>Very hard, 9/10</td><td>Can't talk</td><td>90 to 100%</td></tr>
+</tbody></table></div>
+<p class="note">Max heart rate is roughly 220 minus your age. Most of your running should be zone 2; only the speed main set and race are zones 4 to 5.</p>
 <div class="scroll"><table><thead><tr><th>Week</th><th>Easy</th><th>Speed</th><th>Long</th></tr></thead><tbody id="plan"></tbody></table></div>
 <p><strong>Interval pace:</strong> 5:40 to 5:50 per km (400 m in about 2:17 to 2:20). If that feels all-out in week 2, use your week 1 pace minus 10 to 15 seconds per km.</p>
 <p><strong>Can't run 20 minutes non-stop yet?</strong> Run 2 minutes, walk 1 minute until you can. The goal may take longer than 12 weeks, and that is fine.</p>
@@ -151,6 +162,12 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}th{co
 <script>
 const $=id=>document.getElementById(id);
 const runs=[["20 min","Baseline: 3 km steady-hard, record your time","30 min"],["25 min","6 x 400 m, 90 s walk","35 min"],["25 min","8 x 400 m, 90 s walk","40 min"],["20 min","5 x 400 m (lighter week)","30 min"],["30 min","5 x 600 m, 2 min jog","40 min"],["30 min","5 x 800 m, 2 min jog","45 min"],["30 min","6 x 800 m, 2 min jog","50 min"],["25 min","5 km check-in (lighter week)","35 min"],["35 min","4 x 1 km, 2 min jog","50 min"],["35 min","5 x 1 km, 2 min jog","55 min"],["35 min","3 x 1.6 km, 3 min jog","55 to 60 min"],["20 min","4 x 400 m, relaxed","5 km time trial"]];
+const Z={easy:"Zone 2: easy jog, you can talk in full sentences",warm:"Zone 1 to 2: easy jog, build up gently",cool:"Zone 1: very easy jog or walk"};
+const r4="Zone 4 to 5: a run, not a jog. Fast but controlled at 5:40 to 5:50 per km (8/10). Walk recoveries in zone 1";
+const r8="Zone 4: a run at 5:40 to 5:50 per km (7 to 8/10). Jog recoveries in zone 1 to 2";
+const r10="Zone 4: a run at 5:45 to 5:55 per km (7/10). Jog recoveries in zone 1 to 2";
+const speedZones=["Zone 4: a hard, even run (7/10). Not a sprint",r4,r4,r4,r8,r8,r8,"Zone 4: a steady hard run (7 to 8/10). Even pace, not a race",r10,r10,
+ "Zone 3 to 4: a run at 5:50 to 6:00 per km, close to goal pace (7/10). Jog recoveries in zone 1 to 2","Zone 3: quick but relaxed, a sharpener only (6/10). Walk recoveries"];
 // Rep ranges given as [weeks 1-4, weeks 5-8, weeks 9-12]. Start point: max 5 full dips, 10 full rows per set.
 const lifts={A:[["Dips (use your ladder step)",4,["3 to 4","4 to 6","6 to 8"]],["Rows under the bars",4,["6 to 8","8 to 10","10 to 12"]],["Split squats",3,"8 to 12 each leg"],["Push-ups, hands on bars",3,"8 to 15"],["Knee raises in support hold",3,"8 to 12"]],
 B:[["Deficit push-ups, hands on bars",4,"8 to 15"],["Rows, 3 seconds lowering",4,["5 to 6","6 to 8","8 to 10"]],["Reverse lunges",3,"10 each leg"],["Single-leg glute bridge",3,"12 each leg"],["Pike push-ups",3,"6 to 10"],["Side plank",3,"30 s each side"]],
@@ -169,9 +186,9 @@ $("quote").textContent=lines[((diff%lines.length)+lines.length)%lines.length];
 const date=(w,d)=>new Date(START+(w*7+d)*864e5).toLocaleDateString("en-AU",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"});
 function items(w,d){
  if(types[d]==="lift"){const k=["A",,"B",,"C"][d],light=(w+1)%4===0;return {title:"Strength "+k,note:"5 minute warm-up. Rest 60 to 90 s. Keep 1 to 2 reps in reserve."+(light?" Lighter week: one set fewer.":""),list:lifts[k].map(x=>[x[0],(x[1]-(light?1:0))+" x "+(Array.isArray(x[2])?x[2][Math.min(2,Math.floor(w/4))]:x[2])])}}
- if(d===1)return {title:"Easy run",note:"Conversational pace. Walk breaks are fine.",list:[["Easy run",runs[w][0]]]};
- if(d===3)return {title:"Speed run",note:"Quality over heroics.",list:[["Warm-up jog","10 min"],["Main set",runs[w][1]],["Cool-down","5 min"]]};
- if(d===5)return {title:w===11?"Race day: 5 km":"Long run",note:w===11?"Start steady. 6:00 per km gets you to 30:00, so aim just under.":"Slow and relaxed.",list:[[w===11?"5 km time trial":"Long easy run",runs[w][2]]]};
+ if(d===1)return {title:"Easy run",note:"Conversational pace. Walk breaks are fine.",list:[["Easy run",runs[w][0],Z.easy]]};
+ if(d===3)return {title:"Speed run",note:"Quality over heroics.",list:[["Warm-up jog","10 min",Z.warm],["Main set",runs[w][1],speedZones[w]],["Cool-down","5 min",Z.cool]]};
+ if(d===5)return {title:w===11?"Race day: 5 km":"Long run",note:w===11?"Start steady. 6:00 per km gets you to 30:00, so aim just under.":"Slow and relaxed.",list:[[w===11?"5 km time trial":"Long easy run",runs[w][2],w===11?"Zone 4 to 5: race effort (9/10). Start at 6:00 per km, push the last km":Z.easy]]};
  return {title:"Rest day",note:"Light walk, good food, early night.",list:[]};
 }
 const complete=(w,d)=>{const n=items(w,d).list.length;return n>0&&Array.from({length:n},(_,i)=>state.ticks[w+"-"+d+"-"+i]).every(Boolean)};
@@ -199,7 +216,7 @@ function pickers(){
 }
 function session(){
  const s=items(week,day);$("session").className=types[day]==="run"?"isrun":"";
- $("session").innerHTML=`<h3>${s.title}</h3><p class="note">${names[day]}, ${date(week,day)}. ${s.note}</p>`+s.list.map((x,i)=>{const k=week+"-"+day+"-"+i;return `<label><input type="checkbox" id="c${i}" data-k="${k}" ${state.ticks[k]?"checked":""}><span>${x[0]}</span><b>${x[1]}</b></label>`}).join("")+(complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
+ $("session").innerHTML=`<h3>${s.title}</h3><p class="note">${names[day]}, ${date(week,day)}. ${s.note}</p>`+s.list.map((x,i)=>{const k=week+"-"+day+"-"+i;return `<label><input type="checkbox" id="c${i}" data-k="${k}" ${state.ticks[k]?"checked":""}><span>${x[0]}${x[2]?`<small class="zone">${x[2]}</small>`:""}</span><b>${x[1]}</b></label>`}).join("")+(complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
 }
 function ladder(){$("ladder").innerHTML=["Support hold, arms straight, 30 s","Slow lowering only, 3 to 5 s","Feet-assisted dips","Full dips","Paused dips, then add a loaded backpack"].map((t,i)=>`<li><button data-s="${i}" aria-pressed="${i===state.step}">${i+1}. ${t}</button></li>`).join("")}
 const render=()=>{pickers();session();checkin();progress()};
