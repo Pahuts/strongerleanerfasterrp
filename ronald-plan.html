@@ -34,10 +34,10 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 </style>
 <header class="hero">
 <h1>Stronger.<br>Leaner. Faster.</h1>
-<p>Ronald's 12 weeks, 9 December 2026 to 2 March 2027.</p>
+<p>Ronald's 12 weeks, <span id="dates"></span>.</p>
 <div class="stats">
 <div><b>&lt; 30:00</b><span>5 km goal</span></div>
-<div><b>2 to 3 kg</b><span>a month, 4 is a stretch</span></div>
+<div><b>89 → 80 kg</b><span>goal weight, 2 to 3 kg a month</span></div>
 <div><b>3 + 3</b><span>lifts and runs a week</span></div>
 <div><b>&lt; 91.5 cm</b><span>waist goal, from 94 cm</span></div>
 </div>
@@ -88,6 +88,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 <div id="session" aria-live="polite">Pick a week and day above.</div>
 <div id="checkin"></div>
 <p class="note">New to running? Skip the easy and speed runs for weeks 1 to 3.</p>
+<div class="fields"><label>Plan start date<input type="date" id="start"></label></div>
 <div class="backup"><span class="note">Progress is saved on this device only. Back up once a week:</span>
 <button class="pill" id="export">Back up</button><button class="pill" id="import">Restore</button>
 <input type="file" id="file" accept=".json,application/json" hidden></div>
@@ -183,18 +184,23 @@ const speedZones=["Zone 4: a hard, even run (7/10). Not a sprint",r4,r4,r4,r8,r8
 const lifts={A:[["Dips (use your ladder step)",4,["3 to 4","4 to 6","6 to 8"]],["Rows under the bars",4,["6 to 8","8 to 10","10 to 12"]],["Split squats",3,"8 to 12 each leg"],["Push-ups, hands on bars",3,"8 to 15"],["Knee raises in support hold",3,"8 to 12"]],
 B:[["Deficit push-ups, hands on bars",4,"8 to 15"],["Rows, 3 seconds lowering",4,["5 to 6","6 to 8","8 to 10"]],["Reverse lunges",3,"10 each leg"],["Single-leg glute bridge",3,"12 each leg"],["Pike push-ups",3,"6 to 10"],["Side plank",3,"30 s each side"]],
 C:[["Dips",3,["3 to 4","4 to 6","6 to 8"]],["Rows",4,["6 to 8","8 to 10","10 to 12"]],["Support hold",3,"20 to 40 s"],["Close-grip push-ups",2,"near limit"],["Single-leg calf raises",3,"15"],["L-sit or tucked hold",4,"10 to 20 s"]]};
-const START=Date.UTC(2026,11,9),now=new Date();
-const names=Array.from({length:7},(_,d)=>new Date(START+d*864e5).toLocaleDateString("en-AU",{weekday:"short",timeZone:"UTC"})),types=["lift","run","lift","run","lift","run","rest"],short=["Lift A","Easy","Lift B","Speed","Lift C","Long","Rest"];
+const types=["lift","run","lift","run","lift","run","rest"],short=["Lift A","Easy","Lift B","Speed","Lift C","Long","Rest"];
 const lines=["Show up on the ordinary days. They are the ones that count.","One more good rep is how strong gets built.","Slow miles today buy fast miles later.","You do not need to feel ready. Start the warm-up.","Judge the week, not a single weigh-in.","Small, repeated and boring beats big and rare.","Rest is part of the plan. Take it without guilt.","Be the person who finishes what he scheduled."];
-const diff=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-START)/864e5);
-const inPlan=diff>=0&&diff<=83,tw=diff<0?0:Math.min(11,Math.floor(diff/7)),td=inPlan?diff%7:0;
-let week=tw,day=td;
 let state={ticks:{},step:3};
 try{const s=JSON.parse(localStorage.getItem("slf-v1"));if(s&&s.ticks)state=s}catch(e){}
-state.checkins||={};
+state.checkins||={};state.start||="2026-12-09";
 const save=()=>{try{localStorage.setItem("slf-v1",JSON.stringify(state))}catch(e){}};
-$("quote").textContent=lines[((diff%lines.length)+lines.length)%lines.length];
+let START,names,diff,inPlan,tw,td,week,day;
 const date=(w,d)=>new Date(START+(w*7+d)*864e5).toLocaleDateString("en-AU",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"});
+function setStart(){
+ START=Date.parse(state.start+"T00:00:00Z");
+ names=Array.from({length:7},(_,d)=>new Date(START+d*864e5).toLocaleDateString("en-AU",{weekday:"short",timeZone:"UTC"}));
+ const now=new Date();diff=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-START)/864e5);
+ inPlan=diff>=0&&diff<=83;tw=diff<0?0:Math.min(11,Math.floor(diff/7));td=inPlan?diff%7:0;week=tw;day=td;
+ $("dates").textContent=date(0,0).replace(/^0/,"")+" to "+date(11,6).replace(/^0/,"");$("start").value=state.start;
+ $("quote").textContent=lines[((diff%lines.length)+lines.length)%lines.length];
+ $("plan").innerHTML=runs.map((r,w)=>`<tr><td>${w+1}. ${date(w,0)}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+}
 function items(w,d){
  if(types[d]==="lift"){const k=["A",,"B",,"C"][d],light=(w+1)%4===0;return {title:"Strength "+k,note:"5 minute warm-up. Rest 60 to 90 s. Keep 1 to 2 reps in reserve."+(light?" Lighter week: one set fewer.":""),list:lifts[k].map(x=>[x[0],(x[1]-(light?1:0))+" x "+(Array.isArray(x[2])?x[2][Math.min(2,Math.floor(w/4))]:x[2])])}}
  if(d===1)return {title:"Easy run",note:"Conversational pace. Walk breaks are fine.",list:[["Easy run",runs[w][0],Z.easy]]};
@@ -213,13 +219,17 @@ function trend(){
   const first=Object.keys(state.checkins).map(Number).sort((a,b)=>a-b).find(w=>state.checkins[w][f]!=null);
   if(first>=week)return "";const d=Math.round((cur-state.checkins[first][f])*10)/10;
   return (d>0?"+":"")+d+" "+u+" since week "+(first+1)}).filter(Boolean);
+ const kg=(state.checkins[week]||{}).kg;
+ if(kg!=null)parts.push(kg<=BODY.goal?"Goal weight reached!":(Math.round((kg-BODY.goal)*10)/10)+" kg to your 80 kg goal");
  const w=(state.checkins[week]||{}).waist;
  if(w!=null)parts.push(w<=91.5?"Waist goal reached!":(Math.round((w-91.5)*10)/10)+" cm to the waist goal");
  $("trend").textContent=parts.join(", ");
  chart();
 }
 // Starting weight, weekly target pace (kg per week) and optional goal weight for the trend chart.
-const BODY={start:89,pace:-.6,goal:null,up:"var(--run)"};
+const BODY={start:89,goal:80,up:"var(--run)"};
+// Body shape from where the weight sits between start and goal: heavy near the start, slim only near the goal.
+const fat=kg=>{const p=(kg-BODY.goal)/(BODY.start-BODY.goal);return Math.max(.7,Math.min(1.5,p<=0?.75+p*.3:.75+.55*Math.sqrt(p)))};
 const person=(f,c,l)=>`<svg viewBox="0 0 60 132" class="fig" aria-hidden="true"><g fill="${c}" stroke="${c}" stroke-linecap="round">`+
  `<circle cx="30" cy="14" r="9" stroke="none"/><ellipse cx="30" cy="52" rx="${11*f}" ry="22" stroke="none"/>`+
  `<line x1="${30-9*f}" y1="38" x2="${27-16*f}" y2="68" stroke-width="5"/><line x1="${30+9*f}" y1="38" x2="${33+16*f}" y2="68" stroke-width="5"/>`+
@@ -228,23 +238,21 @@ const person=(f,c,l)=>`<svg viewBox="0 0 60 132" class="fig" aria-hidden="true">
 function chart(){
  const pts=[[0,BODY.start],...Object.keys(state.checkins).map(Number).sort((a,b)=>a-b).filter(w=>state.checkins[w].kg!=null).map(w=>[w+1,state.checkins[w].kg])];
  const cur=pts[pts.length-1][1],d=Math.round((cur-BODY.start)*10)/10;
- const ref=BODY.pace?[[0,BODY.start],[12,Math.round((BODY.start+BODY.pace*12)*10)/10]]:[];
- const ys=pts.map(p=>p[1]).concat(ref.map(p=>p[1]),BODY.goal?[BODY.goal]:[]),lo=Math.min(...ys)-.5,hi=Math.max(...ys)+.5;
+ const ys=pts.map(p=>p[1]).concat([BODY.goal]),lo=Math.min(...ys)-.5,hi=Math.max(...ys)+.5;
  const W=320,H=170,L=34,R=12,T=12,B=22,X=i=>L+i*(W-L-R)/12,Y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
  let s=`<svg viewBox="0 0 ${W} ${H}" class="graph" role="img" aria-label="Weight from ${BODY.start} kg at the start to ${cur} kg now">`;
  [hi-.5,(hi+lo)/2,lo+.5].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${L-4}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`);
  [0,4,8,12].forEach(i=>s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${i?"Wk "+i:"Start"}</text>`);
- if(ref.length)s+=`<line x1="${X(0)}" y1="${Y(ref[0][1])}" x2="${X(12)}" y2="${Y(ref[1][1])}" class="pace"/><text x="${X(12)}" y="${Y(ref[1][1])-6}" text-anchor="end">Target pace ${ref[1][1]}</text>`;
- if(BODY.goal)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(BODY.goal)}" y2="${Y(BODY.goal)}" class="pace"/><text x="${W-R}" y="${Y(BODY.goal)-6}" text-anchor="end">Goal ${BODY.goal}</text>`;
+ s+=`<line x1="${X(0)}" y1="${Y(BODY.start)}" x2="${X(12)}" y2="${Y(BODY.goal)}" class="pace"/><text x="${X(12)}" y="${Y(BODY.goal)-6}" text-anchor="end">Goal ${BODY.goal} kg</text>`;
  s+=`<polyline points="${pts.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" class="line"/>`+pts.map((p,i)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${i===pts.length-1?5:3.5}"${i===pts.length-1?' class="now"':""}/>`).join("")+"</svg>";
- const f=Math.max(.6,Math.min(1.5,1+(cur/BODY.start-1)*5));
+ const f=fat(cur);
  const msg=pts.length<2?"Enter your weight to start your line.":`Start ${BODY.start} kg → now ${cur} kg (${d>0?"+":""}${d} kg)`;
  const cheer=pts.length<2?"":d<0?`Down ${-d} kg. Keep going!`:d===0?"Holding steady. Stick with the plan.":`Up ${d} kg. One week doesn't make a trend: follow the meal plan and keep showing up.`;
- $("chart").innerHTML=`<p class="chartmsg">${msg}</p>${cheer?`<p class="note">${cheer}</p>`:""}<div class="chart">${s}<div class="figs">${person(1,"var(--mute)","Start")}<div class="nowfig" id="nowfig"></div></div></div>`;
+ $("chart").innerHTML=`<p class="chartmsg">${msg}</p>${cheer?`<p class="note">${cheer}</p>`:""}<div class="chart">${s}<div class="figs">${person(fat(BODY.start),"var(--mute)","Start")}<div class="nowfig" id="nowfig"></div></div></div>`;
  animateFig(f,d<=0?"var(--good)":BODY.up);
 }
 // The "Now" figure eases from its last shape to the new one, highlighted while it moves.
-let figF=1,figRun=0;
+let figF=fat(BODY.start),figRun=0;
 function animateFig(to,color){
  const el=$("nowfig"),from=figF,id=++figRun;
  if(Math.abs(to-from)<.005||matchMedia("(prefers-reduced-motion: reduce)").matches){figF=to;el.innerHTML=person(to,color,"Now");return}
@@ -257,7 +265,7 @@ function animateFig(to,color){
 }
 function checkin(){
  const c=state.checkins[week]||{},f=(k,l,u)=>`<label>${l} (${u})<input type="number" inputmode="decimal" step="0.1" min="0" data-f="${k}" value="${c[k]??""}"></label>`;
- $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins, then measure your waist at the belly button. Start: 183 cm, 89 kg, 94 cm waist. Goal: waist under 91.5 cm (half your height).</p><div class="fields">${f("kg","Weight","kg")}${f("waist","Waist","cm")}</div><p id="trend"></p><div id="chart"></div><button class="pill" id="tomeals">See your meal plan</button>`;
+ $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins, then measure your waist at the belly button. Start: 183 cm, 89 kg, 94 cm waist. Goals: from 89 kg to 80 kg, and a waist under 91.5 cm (half your height).</p><div class="fields">${f("kg","Weight","kg")}${f("waist","Waist","cm")}</div><p id="trend"></p><div id="chart"></div><button class="pill" id="tomeals">See your meal plan</button>`;
  trend();
 }
 function pickers(){
@@ -271,12 +279,12 @@ function session(){
 }
 function ladder(){$("ladder").innerHTML=["Support hold, arms straight, 30 s","Slow lowering only, 3 to 5 s","Feet-assisted dips","Full dips","Paused dips, then add a loaded backpack"].map((t,i)=>`<li><button data-s="${i}" aria-pressed="${i===state.step}">${i+1}. ${t}</button></li>`).join("")}
 const render=()=>{pickers();session();checkin();progress()};
-$("plan").innerHTML=runs.map((r,w)=>`<tr><td>${w+1}. ${date(w,0)}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
 $("weeks").onclick=e=>{const b=e.target.closest("button");if(b){week=+b.dataset.w;render()}};
 $("days").onclick=e=>{const b=e.target.closest("button");if(b){day=+b.dataset.d;render()}};
 $("session").onchange=e=>{state.ticks[e.target.dataset.k]=e.target.checked;save();const id=e.target.id;render();$(id).focus()};
 $("ladder").onclick=e=>{const b=e.target.closest("button");if(b){state.step=+b.dataset.s;save();ladder()}};
 $("today").onclick=()=>{week=tw;day=td;render()};
+$("start").onchange=e=>{if(!e.target.value)return;state.start=e.target.value;save();setStart();render()};
 $("checkin").onclick=e=>{if(e.target.id==="tomeals")$("mealbox").scrollIntoView({behavior:"smooth"})};
 $("checkin").onchange=e=>{const k=e.target.dataset.f;if(!k)return;const v=parseFloat(e.target.value),c=state.checkins[week]||={};
  if(isNaN(v))delete c[k];else c[k]=v;if(!Object.keys(c).length)delete state.checkins[week];save();trend();mealInputs()};
@@ -286,7 +294,7 @@ $("import").onclick=()=>$("file").click();
 $("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let s;
  try{s=JSON.parse(await f.text());if(!s||typeof s.ticks!=="object")throw 0}catch(err){alert("That file is not a valid backup.");return}
  if(!confirm("Replace the progress on this device with this backup?"))return;
- state=s;state.checkins||={};save();ladder();render();mealInputs();alert("Progress restored.")};
+ state=s;state.checkins||={};state.start||="2026-12-09";save();setStart();ladder();render();mealInputs();alert("Progress restored.")};
 // Per 100 g cooked: [kcal, protein, fat, carbs]. Egg, fruit and shake are per piece/scoop (typical whey scoop with water).
 const FOOD={chicken:[165,31,3.6,0],rice:[130,2.7,.3,28],broc:[35,2.4,.4,7],oil:[884,0,100,0],egg:[72,6.3,4.8,.4],fruit:[90,1,.3,22],shake:[120,24,1.5,3]};
 const START_KG=89;
@@ -331,7 +339,7 @@ function mealPlan(){
  `<p class="note">On speed and long run days, move some rice to the meal after your run. Weight flat for 2 weeks? Drop 100 g of rice a day (about 130 kcal). Add milk or yogurt a few times a week for calcium, and change sauces and spices to keep it interesting.</p>`;
 }
 $("mealin").onchange=e=>{const k=e.target.dataset.m;if(!k)return;state.meal||={};const v=parseFloat(e.target.value);if(isNaN(v))delete state.meal[k];else state.meal[k]=v;save();mealPlan()};
-ladder();render();mealInputs();
+setStart();ladder();render();mealInputs();
 </script>
 </body>
 </html>
