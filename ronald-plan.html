@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronald's 12-Week Plan</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ronald">
+<meta name="theme-color" content="#10212e">
+<meta name="claude:search" content="A 12-week home workout and 5 km running plan using dip bars. Pick a week and day to see the session, tick off exercises, and follow progress with motivating lines. Also a fitness tracker or sub-30 5K training plan.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Plan: bold race-day header, week and day picker, then the session as a checklist; reference below. */
+:root{--bg:#f1f4f6;--card:#fff;--ink:#10212e;--mute:#546675;--line:#d5dee5;--run:#c93f14;--lift:#14688a;--good:#1d7a4c;--hero:#10212e;--heroink:#f4f8fa;--d:'Barlow Condensed',Impact,sans-serif;--b:Barlow,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b141b;--card:#132330;--ink:#e8f0f5;--mute:#9db0bf;--line:#26394a;--run:#ff7a4d;--lift:#5cc0e6;--good:#5fd397;--hero:#1a3042;--heroink:#f4f8fa}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b141b;--card:#132330;--ink:#e8f0f5;--mute:#9db0bf;--line:#26394a;--run:#ff7a4d;--lift:#5cc0e6;--good:#5fd397;--hero:#1a3042;--heroink:#f4f8fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--b)}
+main{max-width:760px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--d);margin:0;line-height:1.05;text-wrap:balance}h2{font-size:30px;margin-bottom:12px}h3{font-size:22px}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--run);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.hero{background:var(--hero);color:var(--heroink);border-radius:16px;padding:24px 20px;border-bottom:8px solid #e2531f}
+.hero h1{font-size:clamp(44px,11vw,76px);text-transform:uppercase}
+.hero p{margin:8px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:20px;margin-top:18px}
+.stats b{display:block;font:800 34px/1 var(--d)}.stats span{font-size:14px;opacity:.85}
+.quote{margin-top:18px;border-left:4px solid #e2531f;padding-left:12px;font:700 22px/1.2 var(--d)}
+</style>
+<header class="hero">
+<h1>Stronger.<br>Leaner. Faster.</h1>
+<p>Ronald's 12 weeks, 9 December 2026 to 2 March 2027.</p>
+<div class="stats">
+<div><b>&lt; 30:00</b><span>5 km goal</span></div>
+<div><b>2 to 3 kg</b><span>a month, 4 is a stretch</span></div>
+<div><b>3 + 3</b><span>lifts and runs a week</span></div>
+<div><b>&lt; 91.5 cm</b><span>waist goal, from 94 cm</span></div>
+</div>
+<div class="quote" id="quote">Show up on the ordinary days. They are the ones that count.</div>
+</header>
+
+<style>
+.row{display:grid;gap:6px}.weeks{grid-template-columns:repeat(6,1fr)}.days{grid-template-columns:repeat(7,1fr);margin-top:12px}
+.row button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 0;min-width:0}
+.row button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days small{display:block;font-size:11px}.dot{display:block;width:18px;height:4px;margin:4px auto 0;border-radius:2px;background:var(--line)}
+.run .dot{background:var(--run)}.lift .dot{background:var(--lift)}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+#session{margin-top:14px;background:var(--card);border-radius:14px;padding:18px;border-top:6px solid var(--lift)}
+#session.isrun{border-top-color:var(--run)}
+#session label{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+#session input{width:22px;height:22px;accent-color:var(--good);flex:none}
+#session label span:first-of-type{flex:1}#session label b{font-variant-numeric:tabular-nums;text-align:right}
+.zone{display:block;font-size:13px;line-height:1.35;color:var(--run);margin-top:2px}
+#session input:checked~span{text-decoration:line-through;color:var(--mute)}
+.note{color:var(--mute);font-size:15px;margin:8px 0}
+#done{color:var(--good);font:800 24px var(--d);margin:12px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px}
+#today{background:var(--run);border-color:var(--run);color:#fff;font-weight:700}
+#checkin{margin-top:14px;background:var(--card);border-radius:14px;padding:18px}
+.fields{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.fields label{display:flex;flex-direction:column;font-size:14px;color:var(--mute)}
+.fields input,.fields select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:130px}
+#trend{font-weight:700;margin:10px 0 0}
+.backup{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+</style>
+<section>
+<div class="top"><h2>Your session</h2><button class="pill" id="today" hidden>Back to today</button></div>
+<div id="progresstext">Sessions completed: 0 of 72</div>
+<div class="bar"><i id="fill"></i></div>
+<p class="note" id="weektext"></p>
+<div class="row weeks" id="weeks" aria-label="Week"></div>
+<div class="row days" id="days" aria-label="Day"></div>
+<div id="session" aria-live="polite">Pick a week and day above.</div>
+<div id="checkin"></div>
+<p class="note">New to running? Skip the easy and speed runs for weeks 1 to 3.</p>
+<div class="backup"><span class="note">Progress is saved on this device only. Back up once a week:</span>
+<button class="pill" id="export">Back up</button><button class="pill" id="import">Restore</button>
+<input type="file" id="file" accept=".json,application/json" hidden></div>
+</section>
+
+<style>
+details{border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:800 30px/1 var(--d);color:var(--mute)}
+details[open] summary::after{content:"\2212"}
+summary h2{margin:0}details[open] summary{margin-bottom:12px}
+</style>
+
+<style>
+.ladder{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.ladder button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.ladder button[aria-pressed="true"]{border:2px solid var(--lift);font-weight:700}
+.meals{display:grid;gap:8px;margin:14px 0}.meals div,.shop{background:var(--card);border-radius:12px;padding:12px 14px}
+.meals b{display:block;font:700 18px var(--d)}.totals{font-weight:700;font-variant-numeric:tabular-nums}
+.macro{display:block;margin-top:4px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.swaps{margin:8px 0 0;padding:8px 0 0 18px;border-top:1px dashed var(--line);font-size:14px;color:var(--mute)}.swaps li{margin:2px 0}.swaps strong{color:var(--ink);font-weight:600}
+.shop ul{margin:6px 0 0;padding-left:20px}
+</style>
+<section id="mealbox">
+<h2>Meal plan</h2>
+<p class="note">Built from eggs, chicken breast, rice and broccoli, plus olive oil and 2 pieces of fruit a day for the fats and vitamins those four miss. Food weights are cooked.</p>
+<div class="fields" id="mealin"></div>
+<div id="mealout"></div>
+</section>
+
+<details>
+<summary><h2>Dip ladder</h2></summary>
+<p class="note">Tap your current step. You start on full dips (max 5 a set) and rows (max 10 a set), so sets stop 1 to 2 reps short of that. Reps rise in weeks 5 and 9. Move to step 5 once you hit 8 full dips on every set.</p>
+<ol class="ladder" id="ladder"></ol>
+<p>Rows: walk your feet further out, then raise them. Legs: lower for 3 seconds, then add a loaded backpack.</p>
+<p><strong>Safety setup:</strong> use a non-slip floor and test the bars are stable before rowing under them. On dips, keep shoulders down and stop when upper arms are about level with the floor.</p>
+</details>
+
+<style>
+.scroll{overflow-x:auto;background:var(--card);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}th{color:var(--run)}tr.now{background:var(--bg);font-weight:700}
+</style>
+<details>
+<summary><h2>Road to sub-30</h2></summary>
+<p>Goal pace is just under 6:00 per km. Easy and long runs should let you speak in full sentences.</p>
+<h3>Effort zones</h3>
+<p class="note">Jog = zones 1 to 2. Run = zones 3 to 5. No watch? Use the talk test. Effort is out of 10.</p>
+<div class="scroll"><table><thead><tr><th>Zone</th><th>Feel</th><th>Talk test</th><th>% of max heart rate</th></tr></thead><tbody>
+<tr><td>1</td><td>Very easy jog or walk, 2/10</td><td>Chat freely</td><td>50 to 60%</td></tr>
+<tr><td>2</td><td>Easy jog, 3 to 4/10</td><td>Full sentences</td><td>60 to 70%</td></tr>
+<tr><td>3</td><td>Steady run, 5 to 6/10</td><td>Short sentences</td><td>70 to 80%</td></tr>
+<tr><td>4</td><td>Hard run, 7 to 8/10</td><td>A few words</td><td>80 to 90%</td></tr>
+<tr><td>5</td><td>Very hard, 9/10</td><td>Can't talk</td><td>90 to 100%</td></tr>
+</tbody></table></div>
+<p class="note">Max heart rate is roughly 220 minus your age. Most of your running should be zone 2; only the speed main set and race are zones 4 to 5.</p>
+<div class="scroll"><table><thead><tr><th>Week</th><th>Easy</th><th>Speed</th><th>Long</th></tr></thead><tbody id="plan"></tbody></table></div>
+<p><strong>Interval pace:</strong> 5:40 to 5:50 per km (400 m in about 2:17 to 2:20). If that feels all-out in week 2, use your week 1 pace minus 10 to 15 seconds per km.</p>
+<p><strong>Can't run 20 minutes non-stop yet?</strong> Run 2 minutes, walk 1 minute until you can. The goal may take longer than 12 weeks, and that is fine.</p>
+</details>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.tiles div{background:var(--card);border-radius:12px;padding:14px}
+</style>
+<details>
+<summary><h2>Fuel and recover</h2></summary>
+<div class="tiles">
+<div><h3>Deficit</h3>About 500 to 750 kcal a day below what you burn. Cutting much harder costs strength and running.</div>
+<div><h3>Protein</h3>About 1.6 g per kg of body weight a day, over 3 to 4 meals.</div>
+<div><h3>Carbs</h3>Put more of them around speed and long runs.</div>
+<div><h3>Steps</h3>8,000 to 10,000 a day, building up gradually.</div>
+<div><h3>Sleep</h3>7 to 9 hours.</div>
+<div><h3>Heat</h3>Run early or in the evening. Drink to thirst, more on long runs.</div>
+</div>
+<h3 style="margin-top:20px">Check in weekly</h3>
+<p>Average 3 or more morning weigh-ins, measure your waist, and note reps and run times. No change for 2 weeks: trim about 200 kcal or add 2,000 steps. Losing more than 1 kg a week after the first fortnight: eat more.</p>
+<p><strong>Stop and get help</strong> for chest pain, fainting or unusual breathlessness. See a doctor first if you have a heart, blood pressure or joint condition. Back off if shin, knee or shoulder pain changes how you move or lasts into the next day.</p>
+</details>
+<div class="hero"><div class="quote" style="margin:0">Missed a day? Train the next one. Consistency is built by coming back.</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const runs=[["20 min","Baseline: 3 km steady-hard, record your time","30 min"],["25 min","6 x 400 m, 90 s walk","35 min"],["25 min","8 x 400 m, 90 s walk","40 min"],["20 min","5 x 400 m (lighter week)","30 min"],["30 min","5 x 600 m, 2 min jog","40 min"],["30 min","5 x 800 m, 2 min jog","45 min"],["30 min","6 x 800 m, 2 min jog","50 min"],["25 min","5 km check-in (lighter week)","35 min"],["35 min","4 x 1 km, 2 min jog","50 min"],["35 min","5 x 1 km, 2 min jog","55 min"],["35 min","3 x 1.6 km, 3 min jog","55 to 60 min"],["20 min","4 x 400 m, relaxed","5 km time trial"]];
+const Z={easy:"Zone 2: easy jog, you can talk in full sentences",warm:"Zone 1 to 2: easy jog, build up gently",cool:"Zone 1: very easy jog or walk"};
+const r4="Zone 4 to 5: a run, not a jog. Fast but controlled at 5:40 to 5:50 per km (8/10). Walk recoveries in zone 1";
+const r8="Zone 4: a run at 5:40 to 5:50 per km (7 to 8/10). Jog recoveries in zone 1 to 2";
+const r10="Zone 4: a run at 5:45 to 5:55 per km (7/10). Jog recoveries in zone 1 to 2";
+const speedZones=["Zone 4: a hard, even run (7/10). Not a sprint",r4,r4,r4,r8,r8,r8,"Zone 4: a steady hard run (7 to 8/10). Even pace, not a race",r10,r10,
+ "Zone 3 to 4: a run at 5:50 to 6:00 per km, close to goal pace (7/10). Jog recoveries in zone 1 to 2","Zone 3: quick but relaxed, a sharpener only (6/10). Walk recoveries"];
+// Rep ranges given as [weeks 1-4, weeks 5-8, weeks 9-12]. Start point: max 5 full dips, 10 full rows per set.
+const lifts={A:[["Dips (use your ladder step)",4,["3 to 4","4 to 6","6 to 8"]],["Rows under the bars",4,["6 to 8","8 to 10","10 to 12"]],["Split squats",3,"8 to 12 each leg"],["Push-ups, hands on bars",3,"8 to 15"],["Knee raises in support hold",3,"8 to 12"]],
+B:[["Deficit push-ups, hands on bars",4,"8 to 15"],["Rows, 3 seconds lowering",4,["5 to 6","6 to 8","8 to 10"]],["Reverse lunges",3,"10 each leg"],["Single-leg glute bridge",3,"12 each leg"],["Pike push-ups",3,"6 to 10"],["Side plank",3,"30 s each side"]],
+C:[["Dips",3,["3 to 4","4 to 6","6 to 8"]],["Rows",4,["6 to 8","8 to 10","10 to 12"]],["Support hold",3,"20 to 40 s"],["Close-grip push-ups",2,"near limit"],["Single-leg calf raises",3,"15"],["L-sit or tucked hold",4,"10 to 20 s"]]};
+const START=Date.UTC(2026,11,9),now=new Date();
+const names=Array.from({length:7},(_,d)=>new Date(START+d*864e5).toLocaleDateString("en-AU",{weekday:"short",timeZone:"UTC"})),types=["lift","run","lift","run","lift","run","rest"],short=["Lift A","Easy","Lift B","Speed","Lift C","Long","Rest"];
+const lines=["Show up on the ordinary days. They are the ones that count.","One more good rep is how strong gets built.","Slow miles today buy fast miles later.","You do not need to feel ready. Start the warm-up.","Judge the week, not a single weigh-in.","Small, repeated and boring beats big and rare.","Rest is part of the plan. Take it without guilt.","Be the person who finishes what he scheduled."];
+const diff=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-START)/864e5);
+const inPlan=diff>=0&&diff<=83,tw=diff<0?0:Math.min(11,Math.floor(diff/7)),td=inPlan?diff%7:0;
+let week=tw,day=td;
+let state={ticks:{},step:3};
+try{const s=JSON.parse(localStorage.getItem("slf-v1"));if(s&&s.ticks)state=s}catch(e){}
+state.checkins||={};
+const save=()=>{try{localStorage.setItem("slf-v1",JSON.stringify(state))}catch(e){}};
+$("quote").textContent=lines[((diff%lines.length)+lines.length)%lines.length];
+const date=(w,d)=>new Date(START+(w*7+d)*864e5).toLocaleDateString("en-AU",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"});
+function items(w,d){
+ if(types[d]==="lift"){const k=["A",,"B",,"C"][d],light=(w+1)%4===0;return {title:"Strength "+k,note:"5 minute warm-up. Rest 60 to 90 s. Keep 1 to 2 reps in reserve."+(light?" Lighter week: one set fewer.":""),list:lifts[k].map(x=>[x[0],(x[1]-(light?1:0))+" x "+(Array.isArray(x[2])?x[2][Math.min(2,Math.floor(w/4))]:x[2])])}}
+ if(d===1)return {title:"Easy run",note:"Conversational pace. Walk breaks are fine.",list:[["Easy run",runs[w][0],Z.easy]]};
+ if(d===3)return {title:"Speed run",note:"Quality over heroics.",list:[["Warm-up jog","10 min",Z.warm],["Main set",runs[w][1],speedZones[w]],["Cool-down","5 min",Z.cool]]};
+ if(d===5)return {title:w===11?"Race day: 5 km":"Long run",note:w===11?"Start steady. 6:00 per km gets you to 30:00, so aim just under.":"Slow and relaxed.",list:[[w===11?"5 km time trial":"Long easy run",runs[w][2],w===11?"Zone 4 to 5: race effort (9/10). Start at 6:00 per km, push the last km":Z.easy]]};
+ return {title:"Rest day",note:"Light walk, good food, early night.",list:[]};
+}
+const complete=(w,d)=>{const n=items(w,d).list.length;return n>0&&Array.from({length:n},(_,i)=>state.ticks[w+"-"+d+"-"+i]).every(Boolean)};
+function progress(){let c=0;for(let w=0;w<12;w++)for(let d=0;d<6;d++)if(complete(w,d))c++;$("progresstext").textContent="Sessions completed: "+c+" of 72";$("fill").style.width=c/72*100+"%";
+ let n=0;for(let d=0;d<6;d++)if(complete(week,d))n++;
+ $("weektext").textContent=(inPlan&&week===tw?"This week":"Week "+(week+1))+": "+n+" of 6 sessions done."+(n===6?" Full week. Brilliant.":"");
+ $("today").hidden=!inPlan||(week===tw&&day===td)}
+function trend(){
+ const parts=[["kg","kg"],["waist","cm"]].map(([f,u])=>{
+  const cur=(state.checkins[week]||{})[f];if(cur==null)return "";
+  const first=Object.keys(state.checkins).map(Number).sort((a,b)=>a-b).find(w=>state.checkins[w][f]!=null);
+  if(first>=week)return "";const d=Math.round((cur-state.checkins[first][f])*10)/10;
+  return (d>0?"+":"")+d+" "+u+" since week "+(first+1)}).filter(Boolean);
+ const w=(state.checkins[week]||{}).waist;
+ if(w!=null)parts.push(w<=91.5?"Waist goal reached!":(Math.round((w-91.5)*10)/10)+" cm to the waist goal");
+ $("trend").textContent=parts.join(", ");
+}
+function checkin(){
+ const c=state.checkins[week]||{},f=(k,l,u)=>`<label>${l} (${u})<input type="number" inputmode="decimal" step="0.1" min="0" data-f="${k}" value="${c[k]??""}"></label>`;
+ $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins, then measure your waist at the belly button. Start: 183 cm, 89 kg, 94 cm waist. Goal: waist under 91.5 cm (half your height).</p><div class="fields">${f("kg","Weight","kg")}${f("waist","Waist","cm")}</div><p id="trend"></p><button class="pill" id="tomeals">See your meal plan</button>`;
+ trend();
+}
+function pickers(){
+ $("weeks").innerHTML=runs.map((_,w)=>`<button data-w="${w}" aria-pressed="${w===week}">Wk ${w+1}</button>`).join("");
+ $("days").innerHTML=names.map((n,d)=>`<button class="${types[d]}" data-d="${d}" aria-pressed="${d===day}">${n}<small>${complete(week,d)?"Done":short[d]}</small><i class="dot"></i></button>`).join("");
+ document.querySelectorAll("#plan tr").forEach((r,i)=>r.className=i===week?"now":"");
+}
+function session(){
+ const s=items(week,day);$("session").className=types[day]==="run"?"isrun":"";
+ $("session").innerHTML=`<h3>${s.title}</h3><p class="note">${names[day]}, ${date(week,day)}. ${s.note}</p>`+s.list.map((x,i)=>{const k=week+"-"+day+"-"+i;return `<label><input type="checkbox" id="c${i}" data-k="${k}" ${state.ticks[k]?"checked":""}><span>${x[0]}${x[2]?`<small class="zone">${x[2]}</small>`:""}</span><b>${x[1]}</b></label>`}).join("")+(complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
+}
+function ladder(){$("ladder").innerHTML=["Support hold, arms straight, 30 s","Slow lowering only, 3 to 5 s","Feet-assisted dips","Full dips","Paused dips, then add a loaded backpack"].map((t,i)=>`<li><button data-s="${i}" aria-pressed="${i===state.step}">${i+1}. ${t}</button></li>`).join("")}
+const render=()=>{pickers();session();checkin();progress()};
+$("plan").innerHTML=runs.map((r,w)=>`<tr><td>${w+1}. ${date(w,0)}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+$("weeks").onclick=e=>{const b=e.target.closest("button");if(b){week=+b.dataset.w;render()}};
+$("days").onclick=e=>{const b=e.target.closest("button");if(b){day=+b.dataset.d;render()}};
+$("session").onchange=e=>{state.ticks[e.target.dataset.k]=e.target.checked;save();const id=e.target.id;render();$(id).focus()};
+$("ladder").onclick=e=>{const b=e.target.closest("button");if(b){state.step=+b.dataset.s;save();ladder()}};
+$("today").onclick=()=>{week=tw;day=td;render()};
+$("checkin").onclick=e=>{if(e.target.id==="tomeals")$("mealbox").scrollIntoView({behavior:"smooth"})};
+$("checkin").onchange=e=>{const k=e.target.dataset.f;if(!k)return;const v=parseFloat(e.target.value),c=state.checkins[week]||={};
+ if(isNaN(v))delete c[k];else c[k]=v;if(!Object.keys(c).length)delete state.checkins[week];save();trend();mealInputs()};
+$("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:"application/json"}));
+ a.download="slf-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("import").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let s;
+ try{s=JSON.parse(await f.text());if(!s||typeof s.ticks!=="object")throw 0}catch(err){alert("That file is not a valid backup.");return}
+ if(!confirm("Replace the progress on this device with this backup?"))return;
+ state=s;state.checkins||={};save();ladder();render();mealInputs();alert("Progress restored.")};
+// Per 100 g cooked: [kcal, protein, fat, carbs]. Egg, fruit and shake are per piece/scoop (typical whey scoop with water).
+const FOOD={chicken:[165,31,3.6,0],rice:[130,2.7,.3,28],broc:[35,2.4,.4,7],oil:[884,0,100,0],egg:[72,6.3,4.8,.4],fruit:[90,1,.3,22],shake:[120,24,1.5,3]};
+const START_KG=89;
+const latestKg=()=>{const w=Object.keys(state.checkins).map(Number).sort((a,b)=>b-a).find(w=>state.checkins[w].kg);return w==null?"":state.checkins[w].kg};
+function mealInputs(){
+ const m=state.meal||{},sel=(k,opts,v)=>`<select data-m="${k}">${opts.map(o=>`<option ${o==v?"selected":""}>${o}</option>`).join("")}</select>`;
+ $("mealin").innerHTML=`<label>Weight (kg)<input type="number" inputmode="decimal" step="0.1" data-m="kg" placeholder="${latestKg()||START_KG}" value="${m.kg??""}"></label>`+
+ `<label>Calories a day<input type="number" inputmode="numeric" step="50" data-m="kcal" placeholder="auto" value="${m.kcal??""}"></label>`+
+ `<label>Eggs a day${sel("eggs",[2,3,4,5,6],m.eggs||3)}</label><label>Meals a day${sel("meals",[3,4],m.meals||3)}</label><label>Protein shakes a day${sel("shakes",[0,1,2],m.shakes||0)}</label>`;
+ mealPlan();
+}
+function mealPlan(){
+ const m=state.meal||{},kg=+m.kg||+latestKg()||START_KG;
+ if(!kg){$("mealout").innerHTML='<p class="note">Enter your weight to build your plan.</p>';return}
+ const K=+m.kcal||Math.round((kg*32-600)/50)*50,P=Math.round(kg*1.6),F=Math.round(K*.25/9),eggs=+m.eggs||3,meals=+m.meals||3,shakes=+m.shakes||0,broc=300,fruit=2;
+ const add=(t,f,n)=>t.map((v,i)=>v+f[i]*n),fx=add(add(add(add([0,0,0,0],FOOD.egg,eggs),FOOD.broc,broc/100),FOOD.fruit,fruit),FOOD.shake,shakes);
+ // Solve chicken (protein), oil (fat) and rice (remaining calories); cross terms are small so this settles fast.
+ let c=0,r=0,o=0;
+ for(let i=0;i<30;i++){c=Math.max(0,(P-fx[1]-r*.027)/.31);o=Math.max(0,F-fx[2]-c*.036-r*.003);r=Math.max(0,(K-fx[0]-c*1.65-o*8.84)/1.3)}
+ c=Math.round(c/10)*10;r=Math.round(r/10)*10;const n=meals-1,tsp=Math.round(o/4.5/n*2)/2,tb=tsp*n/3;
+ const g=x=>Math.round(x/5)*5,rice=g(r/meals),ch=g(c/n),br=g(broc/n);
+ const mac=parts=>parts.reduce((s,[f,q])=>add(s,f,q),[0,0,0,0]);
+ const plan=[{name:`${eggs} eggs, ${rice} g rice, 1 fruit${shakes?", 1 protein shake":""}`,sw:{eggs,rice},m:mac([[FOOD.egg,eggs],[FOOD.rice,rice/100],[FOOD.fruit,1],[FOOD.shake,shakes?1:0]])}];
+ for(let i=2;i<=meals;i++)plan.push({name:`${ch} g chicken breast, ${rice} g rice, ${br} g broccoli, ${tsp} tsp olive oil${i===meals?", 1 fruit":""}`,sw:{ch,rice,br},
+  m:mac([[FOOD.chicken,ch/100],[FOOD.rice,rice/100],[FOOD.broc,br/100],[FOOD.oil,tsp*.045],[FOOD.fruit,i===meals?1:0]])});
+ if(shakes>1)plan.push({label:"After training",name:"1 protein shake with water",m:FOOD.shake});
+ const fmt=x=>`${Math.round(x[0])} kcal · P ${Math.round(x[1])} g · C ${Math.round(x[3])} g · F ${Math.round(x[2])} g`;
+ const t=plan.reduce((s,p)=>add(s,p.m,1),[0,0,0,0]);
+ // Swaps matched on protein (chicken, eggs) or calories (rice), so the meal's totals stay close.
+ const swaps=s=>{if(!s)return "";const l=[];
+  if(s.eggs)l.push(`<strong>Eggs:</strong> ${g(s.eggs*63)} g plain Greek yogurt`);
+  if(s.ch)l.push(`<strong>Chicken:</strong> ${g(s.ch*31/26)} g white fish or canned tuna in water · ${g(s.ch*31/29)} g lean pork loin or beef · ${g(s.ch*31/25)} g canned sardines (skip the oil)`);
+  if(s.rice)l.push(`<strong>Rice:</strong> ${g(s.rice*130/88)} g potato or sweet potato · ${g(s.rice*130/380)} g dry oats · ${Math.max(1,Math.round(s.rice*1.3/80))} slices wholegrain bread · ${g(s.rice*130/158)} g cooked pasta`);
+  if(s.br)l.push(`<strong>Broccoli:</strong> any green veg, same weight (pechay, kangkong, green beans, cabbage, mixed frozen)`);
+  return `<ul class="swaps">${l.map(x=>`<li>${x}</li>`).join("")}</ul>`};
+ const list=plan.map((p,i)=>`<div><b>${p.label||"Meal "+(i+1)}</b>${p.name}<small class="macro">${fmt(p.m)}</small>${swaps(p.sw)}</div>`);
+ $("mealout").innerHTML=`<p class="totals">Daily: ${fmt(t)}</p>`+
+ `<p class="note">${m.kcal?"Your calorie target.":"Auto target: about 600 kcal below an active day's needs."} Protein is 1.6 g per kg.</p>`+
+ `<div class="meals">${list.join("")}</div>`+
+ `<div class="shop"><b>Weekly shopping</b><ul><li>Chicken breast: ${(c/.75*7/1000).toFixed(1)} kg raw</li><li>Eggs: ${eggs*7}</li><li>Rice: ${(r/3*7/1000).toFixed(1)} kg uncooked</li><li>Broccoli: ${(broc*7/1000).toFixed(1)} kg</li><li>Olive oil: about ${Math.round(tb*7*15)} ml</li><li>Fruit: ${fruit*7} pieces, any kind</li>${shakes?`<li>Protein powder: ${shakes*7} scoops</li>`:""}</ul></div>`+
+ `<p class="note">P = protein, C = carbs, F = fat. Swaps keep each meal's protein and calories about the same; use them 2 to 3 times a week, including fish twice a week. Rice is starch, not sugar: under 1 g of sugar per 100 g. Its carbs fuel your runs. To make it fill you up more: cook it a day ahead and reheat it, or swap half for brown rice. Always eat it with the chicken and broccoli.</p>`+
+ `<p class="note">On speed and long run days, move some rice to the meal after your run. Weight flat for 2 weeks? Drop 100 g of rice a day (about 130 kcal). Add milk or yogurt a few times a week for calcium, and change sauces and spices to keep it interesting.</p>`;
+}
+$("mealin").onchange=e=>{const k=e.target.dataset.m;if(!k)return;state.meal||={};const v=parseFloat(e.target.value);if(isNaN(v))delete state.meal[k];else state.meal[k]=v;save();mealPlan()};
+ladder();render();mealInputs();
+</script>
+</body>
+</html>
