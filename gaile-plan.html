@@ -73,7 +73,7 @@ table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}th,td{t
 <p>Gaile's 12 weeks, <span id="dates"></span>.</p>
 <div class="stats">
 <div><b>1,300</b><span>kcal a day</span></div>
-<div><b>121 to 122 lbs</b><span>month 1 goal</span></div>
+<div><b>54.9 to 55.3 kg</b><span>month 1 goal</span></div>
 <div><b>3 + 3</b><span>strength and cardio a week</span></div>
 </div>
 <div class="quote" id="quote"></div>
@@ -195,16 +195,18 @@ function session(){
   (complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
 }
 function trend(){
- const parts=[["kg","lbs"],["waist","in"]].map(([f,u])=>{
+ const parts=[["kg","kg"],["waist","cm"]].map(([f,u])=>{
   const cur=(state.checkins[week]||{})[f];if(cur==null)return "";
   const first=Object.keys(state.checkins).map(Number).sort((a,b)=>a-b).find(w=>state.checkins[w][f]!=null);
   if(first>=week)return "";const d=Math.round((cur-state.checkins[first][f])*10)/10;
   return (d>0?"+":"")+d+" "+u+" since week "+(first+1)}).filter(Boolean);
+ const kg=(state.checkins[week]||{}).kg;
+ if(kg!=null)parts.push(kg<=55.3?"Month 1 goal reached!":(Math.round((kg-55.3)*10)/10)+" kg to the month 1 goal");
  $("trend").textContent=parts.join(", ");
 }
 function checkin(){
  const c=state.checkins[week]||{},f=(k,l,u)=>`<label>${l} (${u})<input type="number" inputmode="decimal" step="0.1" min="0" data-f="${k}" value="${c[k]??""}"></label>`;
- $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins, then measure your waist at the belly button. Month 1 goal: 121 to 122 lbs.</p><div class="fields">${f("kg","Weight","lbs")}${f("waist","Waist","in")}</div><p id="trend"></p>`;
+ $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins, then measure your waist at the belly button. Month 1 goal: 54.9 to 55.3 kg (starting weight on the plan: 56.9 kg).</p><div class="fields">${f("kg","Weight","kg")}${f("waist","Waist","cm")}</div><p id="trend"></p>`;
  trend();
 }
 const render=()=>{pickers();session();checkin();progress()};
