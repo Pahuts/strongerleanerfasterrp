@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en-PH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaile's 12-Week Plan</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gaile">
+<meta name="theme-color" content="#2b1838">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f2f5;--card:#fff;--ink:#24152e;--mute:#6b5a72;--line:#e3d8e3;--cardio:#c2366b;--lift:#6b47b8;--good:#1d7a4c;--hero:#2b1838;--heroink:#fbf6fa;--accent:#ff8a3d;--d:'Barlow Condensed',Impact,sans-serif;--b:Barlow,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#120b17;--card:#1f1428;--ink:#f3eaf5;--mute:#b6a4bd;--line:#3a2a45;--cardio:#ff6b9d;--lift:#b49cff;--good:#5fd397;--hero:#2e1c3c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--b)}
+main{max-width:760px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--d);margin:0;line-height:1.05;text-wrap:balance}h2{font-size:30px;margin-bottom:12px}h3{font-size:22px}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--cardio);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.note{color:var(--mute);font-size:15px;margin:8px 0}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fields{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.fields label{display:flex;flex-direction:column;font-size:14px;color:var(--mute)}
+.fields input,.fields select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:130px;max-width:100%}
+/* Hero */
+.hero{background:var(--hero);color:var(--heroink);border-radius:16px;padding:24px 20px;border-bottom:8px solid var(--accent)}
+.hero h1{font-size:clamp(44px,11vw,76px);text-transform:uppercase}.hero p{margin:8px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:20px;margin-top:18px}.stats b{display:block;font:800 34px/1 var(--d)}.stats span{font-size:14px;opacity:.85}
+.quote{margin-top:18px;border-left:4px solid var(--accent);padding-left:12px;font:700 22px/1.2 var(--d)}
+/* Session */
+.row{display:grid;gap:6px}.weeks{grid-template-columns:repeat(6,1fr)}.days{grid-template-columns:repeat(7,1fr);margin-top:12px}
+.row button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 0;min-width:0}
+.row button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days small{display:block;font-size:11px}.dot{display:block;width:18px;height:4px;margin:4px auto 0;border-radius:2px;background:var(--line)}
+.cardio .dot{background:var(--cardio)}.lift .dot{background:var(--lift)}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+#session{margin-top:14px;background:var(--card);border-radius:14px;padding:18px;border-top:6px solid var(--lift)}
+#session.iscardio{border-top-color:var(--cardio)}
+#session label{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+#session input{width:22px;height:22px;accent-color:var(--good);flex:none}
+#session label span:first-of-type{flex:1}#session label b{font-variant-numeric:tabular-nums;text-align:right}
+#session input:checked~span{text-decoration:line-through;color:var(--mute)}
+.zone{display:block;font-size:13px;line-height:1.35;color:var(--cardio);margin-top:2px}
+#done{color:var(--good);font:800 24px var(--d);margin:12px 0 0}
+#today{background:var(--cardio);border-color:var(--cardio);color:#fff;font-weight:700}
+#checkin{margin-top:14px;background:var(--card);border-radius:14px;padding:18px}
+#trend{font-weight:700;margin:10px 0 0}
+.backup{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* Meal plan */
+.targets{font-weight:700;font-variant-numeric:tabular-nums}
+.meal{background:var(--card);border-radius:12px;padding:14px;margin-top:10px}
+.meal b{font:700 20px var(--d)}.meal .fields{margin-top:6px}.meal .fields label{flex:1 1 200px}.meal select{width:100%}
+.macro{display:block;margin-top:8px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.gap{display:block;font-size:13px;color:var(--cardio);margin-top:2px}
+.shop{background:var(--card);border-radius:12px;padding:12px 14px;margin-top:10px}.shop ul{margin:6px 0 0;padding-left:20px}
+/* Reference */
+details{border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:800 30px/1 var(--d);color:var(--mute)}details[open] summary::after{content:"\2212"}
+summary h2{margin:0}details[open] summary{margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.tiles div{background:var(--card);border-radius:12px;padding:14px}
+.tiles ul{margin:6px 0 0;padding-left:20px}
+.scroll{overflow-x:auto;background:var(--card);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}th{color:var(--cardio)}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<h1>Stronger.<br>Leaner. Fitter.</h1>
+<p>Gaile's 12 weeks, <span id="dates"></span>.</p>
+<div class="stats">
+<div><b>1,300</b><span>kcal a day</span></div>
+<div><b>121 to 122 lbs</b><span>month 1 goal</span></div>
+<div><b>3 + 3</b><span>strength and cardio a week</span></div>
+</div>
+<div class="quote" id="quote"></div>
+</header>
+
+<section>
+<div class="top"><h2>Your session</h2><button class="pill" id="today" hidden>Back to today</button></div>
+<div id="progresstext">Sessions completed: 0 of 72</div>
+<div class="bar"><i id="fill"></i></div>
+<p class="note" id="weektext"></p>
+<div class="row weeks" id="weeks" aria-label="Week"></div>
+<div class="row days" id="days" aria-label="Day"></div>
+<div id="session" aria-live="polite"></div>
+<div id="checkin"></div>
+<div class="fields"><label>Plan start date<input type="date" id="start"></label></div>
+<div class="backup"><span class="note">Progress is saved on this device only. Back up once a week:</span>
+<button class="pill" id="export">Back up</button><button class="pill" id="import">Restore</button>
+<input type="file" id="file" accept=".json,application/json" hidden></div>
+</section>
+
+<section id="mealbox">
+<h2>Meal plan</h2>
+<p class="targets">Coach's target: 1,300 kcal · P 85 g · C 113 g · F 53 g</p>
+<p class="note">From Team Architect PH. ★ marks the coach's preferred pick, used to work out the target. Other picks change the totals slightly, which is fine. All weights are cooked. Add 1 palm of veggies to breakfast, lunch and dinner.</p>
+<div id="meals"></div>
+<p class="targets" id="mealtotal"></p>
+<div class="shop" id="shop"></div>
+<p class="note">Snack 2 is your pre-workout snack and Snack 3 is post-workout. Eat both on rest days too. Training in the morning? Snack 2 comes first, then Snack 3 after training, and breakfast 1 to 2 hours later. Meal times are flexible; keep the spacing.</p>
+</section>
+
+<details>
+<summary><h2>Food rules</h2></summary>
+<div class="tiles">
+<div><h3>Okay</h3><ul><li>Sweet potato, corn, quinoa, couscous</li><li>Black, red or basmati rice (try to avoid brown rice)</li><li>Wheat bread</li><li>Pasta, sparingly</li><li>All fruit</li><li>Veggies and beans (skip broccoli and beans if prone to uric acid issues)</li><li>Beef (any cut), chicken, turkey</li><li>Fresh fish (salmon or tuna preferred, never canned)</li><li>Eggs, yogurt</li><li>Nuts (not peanuts), pumpkin, sunflower and chia seeds</li></ul></div>
+<div><h3>Not okay</h3><ul><li>White rice, white bread, potatoes, oatmeal</li><li>Soy products (tofu, taho, soy milk)</li><li>Dairy, except yogurt</li><li>Sugary products, chips, fizzy drinks</li><li>Canned goods, instant noodles</li><li>Deli or preserved meat</li><li>Packed juices</li><li>Crustaceans, only sparingly</li><li>Anything else: ask the coach first</li></ul></div>
+</div>
+<p><strong>Cooking:</strong> if a food says boiled, fried or steamed, cook it that way. Otherwise any recipe is fine, e.g. bangus can be prinito or relleno.</p>
+<p><strong>Eating out or travelling:</strong> pick from the Okay list and use the same portions as the meal you're replacing.</p>
+<p><strong>Supplements:</strong> none recommended.</p>
+</details>
+
+<details>
+<summary><h2>How to train</h2></summary>
+<p><strong>You need:</strong> a mat, a resistance band, and a pair of dumbbells. A backpack with books or water bottles works too. No weights yet? Do the bodyweight version and lower slowly for 3 seconds.</p>
+<p><strong>Why lift?</strong> Strength training shapes your glutes, legs and arms and keeps muscle while you lose fat. At 1,300 kcal it won't make you bulky.</p>
+<p><strong>Progress:</strong> reps go up in weeks 5 and 9. Weeks 4, 8 and 12 are lighter. When the top of the range feels easy on every set, use a heavier weight or slow the lowering.</p>
+<p><strong>Listen to your body:</strong> if a session feels much harder than usual (poor sleep, your period, stress), swap it with a walk day or lower the effort. Coming back the next day matters more than a perfect week.</p>
+<h3>Effort zones</h3>
+<p class="note">No watch? Use the talk test. Effort is out of 10.</p>
+<div class="scroll"><table><thead><tr><th>Zone</th><th>Feel</th><th>Talk test</th><th>% of max heart rate</th></tr></thead><tbody>
+<tr><td>1</td><td>Slow walk, 2/10</td><td>Chat freely</td><td>50 to 60%</td></tr>
+<tr><td>2</td><td>Brisk walk or easy jog, 3 to 4/10</td><td>Full sentences</td><td>60 to 70%</td></tr>
+<tr><td>3</td><td>Steady jog, 5 to 6/10</td><td>Short sentences</td><td>70 to 80%</td></tr>
+<tr><td>4</td><td>Run or fast uphill walk, 7 to 8/10</td><td>A few words</td><td>80 to 90%</td></tr>
+<tr><td>5</td><td>All-out, 9/10</td><td>Can't talk</td><td>90 to 100%</td></tr>
+</tbody></table></div>
+<p class="note">Max heart rate is roughly 220 minus your age (about 194). Most cardio is zone 2; only the fast parts of intervals reach zone 4.</p>
+<p><strong>Stop and get help</strong> for chest pain, fainting or unusual breathlessness. Back off if knee, hip or back pain changes how you move or lasts into the next day.</p>
+</details>
+<div class="hero"><div class="quote" style="margin:0">Missed a day? Train the next one. Consistency is built by coming back.</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY="gaile-v1";
+let state={ticks:{},checkins:{},meals:{},start:"2026-12-14"};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ticks)state=Object.assign(state,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+
+// Workouts. Rep ranges given as [weeks 1-4, weeks 5-8, weeks 9-12].
+const lifts={
+ A:{title:"Lower body A: glutes and quads",list:[["Glute bridge, 2 s squeeze at the top",3,["12","15","12 single-leg, each side"]],["Goblet squat (dumbbell or backpack)",3,["10 to 12","12 to 15","12 to 15, 3 s lowering"]],["Reverse lunge",3,["8 each leg","10 each leg","12 each leg"]],["Banded side walk",3,["10 steps each way","12 steps each way","15 steps each way"]],["Dead bug",3,["6 each side","8 each side","10 each side"]]]},
+ B:{title:"Upper body and core",list:[["Incline push-up, hands on a table or bench",3,["6 to 10","8 to 12","10 to 15 on a lower surface"]],["One-arm dumbbell row",3,["10 each arm","12 each arm","12 to 15 each arm"]],["Dumbbell shoulder press",3,["8 to 10","10 to 12","12"]],["Band pull-apart",3,["12","15","20"]],["Plank",3,["20 s","30 s","40 s"]],["Side plank",2,["15 s each side","20 s each side","30 s each side"]]]},
+ C:{title:"Lower body B: glutes and hamstrings",list:[["Hip thrust, shoulders on the sofa",3,["12","15","12 with a 2 s pause"]],["Romanian deadlift (dumbbells or backpack)",3,["10","12","12 to 15"]],["Step-up onto a sturdy chair or step",3,["8 each leg","10 each leg","12 each leg"]],["Fire hydrant",2,["12 each side","15 each side","20 each side"]],["Bird dog",3,["6 each side","8 each side","10 each side"]]]}};
+const cardio={
+ easy:["25 min","25 min","30 min","20 min","30 min","35 min","35 min","25 min","40 min","40 min","45 min","30 min"],
+ intervals:["6 x 1 min fast, 1 min easy","7 x 1 min fast, 1 min easy","8 x 1 min fast, 1 min easy","5 x 1 min fast (lighter week)","6 x 90 s fast, 90 s easy","7 x 90 s fast, 90 s easy","8 x 90 s fast, 90 s easy","5 x 90 s fast (lighter week)","6 x 2 min fast, 1 min easy","7 x 2 min fast, 1 min easy","8 x 2 min fast, 1 min easy","5 x 2 min fast (lighter week)"],
+ long:["40 min","45 min","50 min","40 min","50 min","55 min","60 min","45 min","60 min","60 min","60 min","45 min"]};
+const Z={easy:"Zone 2: brisk walk or easy jog. You can talk in full sentences",warm:"Zone 1 to 2: easy walk, build up gently",cool:"Zone 1: slow walk",
+ fast:"Zone 4 on the fast parts: a run or fast uphill walk (7 to 8/10). Easy parts in zone 1 to 2: walk",long:"Zone 2: steady walk. Add hills or short jogs if it feels easy"};
+const types=["lift","cardio","lift","cardio","lift","cardio","rest"],short=["Lower A","Cardio","Upper","Intervals","Lower B","Long walk","Rest"];
+const lines=["Show up on the ordinary days. They are the ones that count.","Strong is a skill. Practise it.","Small, repeated and boring beats big and rare.","You do not need to feel ready. Start the warm-up.","Judge the week, not a single weigh-in.","Rest is part of the plan. Take it without guilt.","Every rep is a vote for who you are becoming.","Progress, not perfection."];
+const ph=w=>Math.min(2,Math.floor(w/4)),light=w=>(w+1)%4===0;
+
+let START,names,diff,inPlan,tw,td,week,day;
+const date=(w,d)=>new Date(START+(w*7+d)*864e5).toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+function setStart(){
+ START=Date.parse(state.start+"T00:00:00Z");
+ names=Array.from({length:7},(_,d)=>new Date(START+d*864e5).toLocaleDateString("en-AU",{weekday:"short",timeZone:"UTC"}));
+ const now=new Date();diff=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-START)/864e5);
+ inPlan=diff>=0&&diff<=83;tw=diff<0?0:Math.min(11,Math.floor(diff/7));td=inPlan?diff%7:0;week=tw;day=td;
+ $("dates").textContent=date(0,0)+" to "+date(11,6);$("start").value=state.start;
+ $("quote").textContent=lines[((diff%lines.length)+lines.length)%lines.length];
+}
+function items(w,d){
+ if(types[d]==="lift"){const L=lifts[["A",,"B",,"C"][d]],l=light(w);
+  return {title:L.title,note:"5 minute warm-up: marching, leg swings, 10 bodyweight squats. Rest 60 to 90 s. Stop each set with 1 to 2 good reps left."+(l?" Lighter week: one set fewer.":""),
+   list:L.list.map(x=>[x[0],(x[1]-(l?1:0))+" x "+(Array.isArray(x[2])?x[2][ph(w)]:x[2])])}}
+ if(d===1)return {title:"Easy cardio",note:"Brisk walk, easy jog, or a mix. Walk breaks are fine.",list:[["Brisk walk or easy jog",cardio.easy[w],Z.easy]]};
+ if(d===3)return {title:"Intervals",note:"Fast parts should feel hard but controlled, not a sprint.",list:[["Warm-up walk","5 min",Z.warm],["Main set",cardio.intervals[w],Z.fast],["Cool-down walk","5 min",Z.cool]]};
+ if(d===5)return {title:"Long walk",note:"Outdoors if you can. Aim for 8,000 to 10,000 steps a day overall.",list:[["Long walk",cardio.long[w],Z.long],["Stretch: hips, hamstrings, chest","10 min"]]};
+ return {title:"Rest day",note:"Light walk, good food, early night.",list:[]};
+}
+const complete=(w,d)=>{const n=items(w,d).list.length;return n>0&&Array.from({length:n},(_,i)=>state.ticks[w+"-"+d+"-"+i]).every(Boolean)};
+function progress(){
+ let c=0;for(let w=0;w<12;w++)for(let d=0;d<6;d++)if(complete(w,d))c++;
+ $("progresstext").textContent="Sessions completed: "+c+" of 72";$("fill").style.width=c/72*100+"%";
+ let n=0;for(let d=0;d<6;d++)if(complete(week,d))n++;
+ $("weektext").textContent=(inPlan&&week===tw?"This week":"Week "+(week+1))+": "+n+" of 6 sessions done."+(n===6?" Full week. Amazing.":"");
+ $("today").hidden=!inPlan||(week===tw&&day===td);
+}
+function pickers(){
+ $("weeks").innerHTML=Array.from({length:12},(_,w)=>`<button data-w="${w}" aria-pressed="${w===week}">Wk ${w+1}</button>`).join("");
+ $("days").innerHTML=names.map((n,d)=>`<button class="${types[d]}" data-d="${d}" aria-pressed="${d===day}">${n}<small>${complete(week,d)?"Done":short[d]}</small><i class="dot"></i></button>`).join("");
+}
+function session(){
+ const s=items(week,day);$("session").className=types[day]==="cardio"?"iscardio":"";
+ $("session").innerHTML=`<h3>${s.title}</h3><p class="note">${names[day]}, ${date(week,day)}. ${s.note}</p>`+s.list.map((x,i)=>{const k=week+"-"+day+"-"+i;
+  return `<label><input type="checkbox" id="c${i}" data-k="${k}" ${state.ticks[k]?"checked":""}><span>${x[0]}${x[2]?`<small class="zone">${x[2]}</small>`:""}</span><b>${x[1]}</b></label>`}).join("")+
+  (complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
+}
+function trend(){
+ const parts=[["kg","lbs"],["waist","in"]].map(([f,u])=>{
+  const cur=(state.checkins[week]||{})[f];if(cur==null)return "";
+  const first=Object.keys(state.checkins).map(Number).sort((a,b)=>a-b).find(w=>state.checkins[w][f]!=null);
+  if(first>=week)return "";const d=Math.round((cur-state.checkins[first][f])*10)/10;
+  return (d>0?"+":"")+d+" "+u+" since week "+(first+1)}).filter(Boolean);
+ $("trend").textContent=parts.join(", ");
+}
+function checkin(){
+ const c=state.checkins[week]||{},f=(k,l,u)=>`<label>${l} (${u})<input type="number" inputmode="decimal" step="0.1" min="0" data-f="${k}" value="${c[k]??""}"></label>`;
+ $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins, then measure your waist at the belly button. Month 1 goal: 121 to 122 lbs.</p><div class="fields">${f("kg","Weight","lbs")}${f("waist","Waist","in")}</div><p id="trend"></p>`;
+ trend();
+}
+const render=()=>{pickers();session();checkin();progress()};
+
+// Nutrition plan from the coach: [label, shopping item, qty, unit, kcal, protein, fat, carbs].
+const o=(label,item,q,u,k,p,f,c,star)=>({label,item,q,u,k,p,f,c,star});
+const FRUIT=[o("Pomelo, 100 g","Pomelo",100,"g",38,.8,0,10),o("Pear, 100 g","Pear",100,"g",57,.4,.1,15),o("Kiwi, 100 g","Kiwi",100,"g",61,1.1,.5,15),o("Banana, 50 g","Banana",50,"g",44.5,.55,.15,11.5),
+ o("Papaya, 100 g","Papaya",100,"g",43,.5,.3,11),o("Apple, 100 g","Apple",100,"g",52,.3,.2,14),o("Orange, 100 g","Orange",100,"g",47,.9,.1,12),o("Melon, 100 g","Melon",100,"g",34,.8,.2,8)];
+const RICE=(g,k,p,f,c)=>o(`Black, red or basmati rice, ${g} g`,"Black, red or basmati rice",g,"g",k,p,f,c);
+const CARB_S=[o("Corn kernels, 45 g","Corn kernels",45,"g",32,1,.25,7.5),o("Quinoa, 25 g","Quinoa",25,"g",30,1.1,.475,5.3),o("Boiled sweet potato, 45 g","Sweet potato",45,"g",38,.5,0,9),RICE(64,80,2.5,.75,17)];
+const CARB_L=[o("Boiled sweet potato, 90 g","Sweet potato",90,"g",76,1,0,18),RICE(64,80,2.5,.75,17),o("Corn kernels, 90 g","Corn kernels",90,"g",64,2,.5,15),o("Quinoa, 50 g","Quinoa",50,"g",60,2.2,.95,10.65)];
+const TRAVEL=[o("2 whole eggs, boiled or scrambled","Eggs",2,"eggs",156,12,10,2),o("Almonds, 18 pieces","Almonds",22,"g",126,5.4,10.8,5.4),o("Sunflower seeds, 26 g","Sunflower seeds",26,"g",134.5,5,12,4.5),
+ o("Cashews, 20 g","Cashews",20,"g",138.25,4.5,11,7.5),o("Pistachios, 20 g","Pistachios",20,"g",138.25,5,11.25,7),o("Flavoured yogurt, 100 g","Flavoured yogurt",100,"g",96,3.8,.8,18)];
+const COOKED=[o("Cream dory, 90 g","Cream dory",90,"g",135,19.5,6,0),o("Salmon, 75 g","Salmon",75,"g",177,17,11,0),o("Fresh tuna, 65 g","Fresh tuna",65,"g",138,22.5,4.5,0),
+ o("Chicken or turkey, 90 g","Chicken or turkey",90,"g",104,17.1,1.7,4.2),o("Beef (lean cut), 75 g","Beef",75,"g",133,24,3,0),o("Other white fish, 70 g (approx.)","White fish",70,"g",90,18,1.9,0),
+ o("Squid, 100 g","Squid",100,"g",99,24,.3,.2),o("Scallops, 100 g","Scallops",100,"g",112,23.2,1.4,0),o("Clams, 80 g","Clams",80,"g",118.4,20.4,1.52,4)];
+const at=(list,item)=>list.findIndex(x=>x.item===item);
+const PROT_B=[...TRAVEL.map(x=>({...x,cat:"Easy to pack"})),...COOKED.map(x=>({...x,cat:"Cooked"}))];
+const MEALS=[
+ {id:"b",name:"Breakfast",gap:"Then 2 to 3 hours to digest",groups:[["Fruit",FRUIT,at(FRUIT,"Apple")],["Carb",CARB_S,3],["Protein (choose one)",PROT_B,at(PROT_B,"Chicken or turkey")]],stars:[[at(FRUIT,"Apple")],[3],[at(PROT_B,"Almonds"),at(PROT_B,"Chicken or turkey")]]},
+ {id:"s1",name:"Snack 1",gap:"Then 2 to 3 hours to digest",groups:[["Fruit",FRUIT,at(FRUIT,"Banana")],["Protein",TRAVEL,at(TRAVEL,"Almonds")]]},
+ {id:"l",name:"Lunch",gap:"Then 2 to 3 hours to digest",groups:[["Fruit",FRUIT,at(FRUIT,"Banana")],["Carb",CARB_L,1],["Protein",COOKED,at(COOKED,"Beef")]]},
+ {id:"s2",name:"Snack 2 (pre-workout)",gap:"Then 1 to 2 hours to digest",groups:[["Protein",TRAVEL,at(TRAVEL,"Almonds")]]},
+ {id:"s3",name:"Snack 3 (post-workout)",gap:"Then 1 to 2 hours to digest",groups:[["Fruit",FRUIT,at(FRUIT,"Banana")],["Protein",TRAVEL,at(TRAVEL,"Almonds")]]},
+ {id:"d",name:"Dinner",gap:"Then 2 to 3 hours before sleep",groups:[["Carb",CARB_L,1],["Protein",COOKED,at(COOKED,"Chicken or turkey")]]}];
+const fmt=x=>`${Math.round(x[0])} kcal · P ${Math.round(x[1])} g · C ${Math.round(x[3])} g · F ${Math.round(x[2])} g`;
+function optsHtml(m,gi,opts,v){
+ const stars=m.stars?m.stars[gi]:[m.groups[gi][2]];let cat=null,h="";
+ opts.forEach((x,i)=>{if(x.cat&&x.cat!==cat){h+=(cat?"</optgroup>":"")+`<optgroup label="${x.cat}">`;cat=x.cat}
+  h+=`<option value="${i}" ${i===v?"selected":""}>${stars.includes(i)?"★ ":""}${x.label}</option>`});
+ return h+(cat?"</optgroup>":"");
+}
+function mealPlan(){
+ let tot=[0,0,0,0];const shop={};
+ $("meals").innerHTML=MEALS.map(m=>{const pick=state.meals[m.id]||{};let mt=[0,0,0,0];
+  const rows=m.groups.map(([label,opts,def],gi)=>{const v=pick[gi]??def,x=opts[v];
+   mt=[mt[0]+x.k,mt[1]+x.p,mt[2]+x.f,mt[3]+x.c];(shop[x.item]||={q:0,u:x.u}).q+=x.q*7;
+   return `<label>${label}<select data-meal="${m.id}" data-g="${gi}">${optsHtml(m,gi,opts,v)}</select></label>`}).join("");
+  tot=tot.map((t,i)=>t+mt[i]);
+  return `<div class="meal"><b>${m.name}</b><div class="fields">${rows}</div><small class="macro">${fmt(mt)}</small><small class="gap">${m.gap}</small></div>`}).join("");
+ $("mealtotal").innerHTML="Your picks today: "+fmt(tot)+'<br><span class="note">Landing a little under or over the target is fine, as the coach notes. Veggies and cooking add a little.</span>';
+ $("shop").innerHTML="<b>Weekly shopping (cooked weights)</b><ul>"+Object.entries(shop).map(([k,v])=>`<li>${k}: ${v.u==="g"?(v.q>=1000?(v.q/1000).toFixed(1)+" kg":Math.round(v.q)+" g"):v.q+" "+v.u}</li>`).join("")+"</ul>";
+}
+
+$("weeks").onclick=e=>{const b=e.target.closest("button");if(b){week=+b.dataset.w;render()}};
+$("days").onclick=e=>{const b=e.target.closest("button");if(b){day=+b.dataset.d;render()}};
+$("session").onchange=e=>{state.ticks[e.target.dataset.k]=e.target.checked;save();const id=e.target.id;render();$(id).focus()};
+$("today").onclick=()=>{week=tw;day=td;render()};
+$("checkin").onchange=e=>{const k=e.target.dataset.f;if(!k)return;const v=parseFloat(e.target.value),c=state.checkins[week]||={};
+ if(isNaN(v))delete c[k];else c[k]=v;if(!Object.keys(c).length)delete state.checkins[week];save();trend()};
+$("start").onchange=e=>{if(!e.target.value)return;state.start=e.target.value;save();setStart();render()};
+$("meals").onchange=e=>{const s=e.target.dataset;if(!s.meal)return;(state.meals[s.meal]||={})[s.g]=+e.target.value;save();mealPlan()};
+$("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:"application/json"}));
+ a.download="gaile-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("import").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let s;
+ try{s=JSON.parse(await f.text());if(!s||typeof s.ticks!=="object"||!s.start)throw 0}catch(err){alert("That file is not a valid backup for this plan.");return}
+ if(!confirm("Replace the progress on this device with this backup?"))return;
+ state=Object.assign({ticks:{},checkins:{},meals:{},start:"2026-12-14"},s);save();setStart();render();mealPlan();alert("Progress restored.")};
+setStart();render();mealPlan();
+</script>
+</body>
+</html>
