@@ -62,9 +62,9 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px}
 #today{background:var(--run);border-color:var(--run);color:#fff;font-weight:700}
 #checkin{margin-top:14px;background:var(--card);border-radius:14px;padding:18px}
-#checkin .fields{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
-#checkin label{display:flex;flex-direction:column;font-size:14px;color:var(--mute)}
-#checkin input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:130px}
+.fields{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.fields label{display:flex;flex-direction:column;font-size:14px;color:var(--mute)}
+.fields input,.fields select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:130px}
 #trend{font-weight:700;margin:10px 0 0}
 .backup{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 </style>
@@ -96,7 +96,17 @@ summary h2{margin:0}details[open] summary{margin-bottom:12px}
 .ladder{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
 .ladder button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .ladder button[aria-pressed="true"]{border:2px solid var(--lift);font-weight:700}
+.meals{display:grid;gap:8px;margin:14px 0}.meals div,.shop{background:var(--card);border-radius:12px;padding:12px 14px}
+.meals b{display:block;font:700 18px var(--d)}.totals{font-weight:700;font-variant-numeric:tabular-nums}
+.shop ul{margin:6px 0 0;padding-left:20px}
 </style>
+<details>
+<summary><h2>Meal plan</h2></summary>
+<p class="note">Built from eggs, chicken breast, rice and broccoli, plus olive oil and 2 pieces of fruit a day for the fats and vitamins those four miss. Food weights are cooked.</p>
+<div class="fields" id="mealin"></div>
+<div id="mealout"></div>
+</details>
+
 <details>
 <summary><h2>Dip ladder</h2></summary>
 <p class="note">Tap your current step. You start on full dips (max 5 a set) and rows (max 10 a set), so sets stop 1 to 2 reps short of that. Reps rise in weeks 5 and 9. Move to step 5 once you hit 8 full dips on every set.</p>
@@ -200,15 +210,45 @@ $("session").onchange=e=>{state.ticks[e.target.dataset.k]=e.target.checked;save(
 $("ladder").onclick=e=>{const b=e.target.closest("button");if(b){state.step=+b.dataset.s;save();ladder()}};
 $("today").onclick=()=>{week=tw;day=td;render()};
 $("checkin").onchange=e=>{const k=e.target.dataset.f;if(!k)return;const v=parseFloat(e.target.value),c=state.checkins[week]||={};
- if(isNaN(v))delete c[k];else c[k]=v;if(!Object.keys(c).length)delete state.checkins[week];save();trend()};
+ if(isNaN(v))delete c[k];else c[k]=v;if(!Object.keys(c).length)delete state.checkins[week];save();trend();mealInputs()};
 $("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:"application/json"}));
  a.download="slf-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $("import").onclick=()=>$("file").click();
 $("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let s;
  try{s=JSON.parse(await f.text());if(!s||typeof s.ticks!=="object")throw 0}catch(err){alert("That file is not a valid backup.");return}
  if(!confirm("Replace the progress on this device with this backup?"))return;
- state=s;state.checkins||={};save();ladder();render();alert("Progress restored.")};
-ladder();render();
+ state=s;state.checkins||={};save();ladder();render();mealInputs();alert("Progress restored.")};
+// Per 100 g cooked: [kcal, protein, fat, carbs]. Egg and fruit are per piece.
+const FOOD={chicken:[165,31,3.6,0],rice:[130,2.7,.3,28],broc:[35,2.4,.4,7],oil:[884,0,100,0],egg:[72,6.3,4.8,.4],fruit:[90,1,.3,22]};
+const latestKg=()=>{const w=Object.keys(state.checkins).map(Number).sort((a,b)=>b-a).find(w=>state.checkins[w].kg);return w==null?"":state.checkins[w].kg};
+function mealInputs(){
+ const m=state.meal||{},sel=(k,opts,v)=>`<select data-m="${k}">${opts.map(o=>`<option ${o==v?"selected":""}>${o}</option>`).join("")}</select>`;
+ $("mealin").innerHTML=`<label>Weight (kg)<input type="number" inputmode="decimal" step="0.1" data-m="kg" placeholder="${latestKg()}" value="${m.kg??""}"></label>`+
+ `<label>Calories a day<input type="number" inputmode="numeric" step="50" data-m="kcal" placeholder="auto" value="${m.kcal??""}"></label>`+
+ `<label>Eggs a day${sel("eggs",[2,3,4,5,6],m.eggs||3)}</label><label>Meals a day${sel("meals",[3,4],m.meals||3)}</label>`;
+ mealPlan();
+}
+function mealPlan(){
+ const m=state.meal||{},kg=+m.kg||+latestKg();
+ if(!kg){$("mealout").innerHTML='<p class="note">Enter your weight to build your plan.</p>';return}
+ const K=+m.kcal||Math.round((kg*32-600)/50)*50,P=Math.round(kg*1.6),F=Math.round(K*.25/9),eggs=+m.eggs||3,meals=+m.meals||3,broc=300,fruit=2;
+ const add=(t,f,n)=>t.map((v,i)=>v+f[i]*n),fx=add(add(add([0,0,0,0],FOOD.egg,eggs),FOOD.broc,broc/100),FOOD.fruit,fruit);
+ // Solve chicken (protein), oil (fat) and rice (remaining calories); cross terms are small so this settles fast.
+ let c=0,r=0,o=0;
+ for(let i=0;i<30;i++){c=Math.max(0,(P-fx[1]-r*.027)/.31);o=Math.max(0,F-fx[2]-c*.036-r*.003);r=Math.max(0,(K-fx[0]-c*1.65-o*8.84)/1.3)}
+ c=Math.round(c/10)*10;r=Math.round(r/10)*10;const n=meals-1,tsp=Math.round(o/4.5/n*2)/2,tb=tsp*n/3;
+ const t=add(add(add(fx,FOOD.chicken,c/100),FOOD.rice,r/100),FOOD.oil,tb*.135).map(Math.round);
+ const g=x=>Math.round(x/5)*5,rice=g(r/meals);
+ const list=[`<div><b>Meal 1</b>${eggs} eggs, ${rice} g rice, 1 fruit</div>`];
+ for(let i=2;i<=meals;i++)list.push(`<div><b>Meal ${i}</b>${g(c/n)} g chicken breast, ${rice} g rice, ${g(broc/n)} g broccoli, ${tsp} tsp olive oil${i===meals?", 1 fruit":""}</div>`);
+ $("mealout").innerHTML=`<p class="totals">Daily: ${t[0]} kcal, ${t[1]} g protein, ${t[3]} g carbs, ${t[2]} g fat</p>`+
+ `<p class="note">${m.kcal?"Your calorie target.":"Auto target: about 600 kcal below an active day's needs."} Protein is 1.6 g per kg.</p>`+
+ `<div class="meals">${list.join("")}</div>`+
+ `<div class="shop"><b>Weekly shopping</b><ul><li>Chicken breast: ${(c/.75*7/1000).toFixed(1)} kg raw</li><li>Eggs: ${eggs*7}</li><li>Rice: ${(r/3*7/1000).toFixed(1)} kg uncooked</li><li>Broccoli: ${(broc*7/1000).toFixed(1)} kg</li><li>Olive oil: about ${Math.round(tb*7*15)} ml</li><li>Fruit: ${fruit*7} pieces, any kind</li></ul></div>`+
+ `<p class="note">On speed and long run days, move some rice to the meal after your run. Weight flat for 2 weeks? Drop 100 g of rice a day (about 130 kcal). Add milk or yogurt a few times a week for calcium, and change sauces and spices to keep it interesting.</p>`;
+}
+$("mealin").onchange=e=>{const k=e.target.dataset.m;if(!k)return;state.meal||={};const v=parseFloat(e.target.value);if(isNaN(v))delete state.meal[k];else state.meal[k]=v;save();mealPlan()};
+ladder();render();mealInputs();
 </script>
 </body>
 </html>
