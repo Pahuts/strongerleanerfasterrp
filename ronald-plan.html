@@ -231,16 +231,34 @@ function trend(){
  chart();
 }
 const LIMBS=[["arm","Upper arm"],["forearm","Forearm"],["thigh","Thigh (quads)"],["calf","Calf"]];
-const MEASUREMENTS=[["waist","Waist"],["neck","Neck"],["shoulders","Shoulders"],["chest","Chest"],["hips","Hips / glutes"],...LIMBS.flatMap(([k,l])=>[[k+"L",l+", left"],[k+"R",l+", right"]])];
+const MEASUREMENTS=[["waist","Waist"],["shoulders","Shoulders"],["chest","Chest"],["hips","Hips / glutes"],...LIMBS.flatMap(([k,l])=>[[k+"L",l+", left"],[k+"R",l+", right"]])];
 // Starting weight, weekly target pace (kg per week) and optional goal weight for the trend chart.
 const BODY={start:89,goal:80,up:"var(--run)"};
-// Body shape from where the weight sits between start and goal: heavy near the start, slim only near the goal.
-const fat=kg=>{const p=(kg-BODY.goal)/(BODY.start-BODY.goal);return Math.max(.7,Math.min(1.5,p<=0?.75+p*.3:.75+.55*Math.sqrt(p)))};
-const person=(f,c,l)=>`<svg viewBox="0 0 60 132" class="fig" aria-hidden="true"><g fill="${c}" stroke="${c}" stroke-linecap="round">`+
- `<circle cx="30" cy="14" r="9" stroke="none"/><ellipse cx="30" cy="52" rx="${11*f}" ry="22" stroke="none"/>`+
- `<line x1="${30-9*f}" y1="38" x2="${27-16*f}" y2="68" stroke-width="5"/><line x1="${30+9*f}" y1="38" x2="${33+16*f}" y2="68" stroke-width="5"/>`+
- `<line x1="${30-5*f}" y1="70" x2="${30-6*f}" y2="112" stroke-width="${6*f}"/><line x1="${30+5*f}" y1="70" x2="${30+6*f}" y2="112" stroke-width="${6*f}"/>`+
- `</g><text x="30" y="128" text-anchor="middle">${l}</text></svg>`;
+// Lifter averages in cm (Strength Level body standards) and their average bodyweight in kg.
+const REF={shoulders:120,chest:103,waist:89,hips:97,arm:38,forearm:29,thigh:58,calf:38,kg:81};
+const HEIGHT=183;
+// Measurements known before the first check-in.
+const START_M={waist:94};
+const PARTS=["shoulders","chest","waist","hips","armL","armR","forearmL","forearmR","thighL","thighR","calfL","calfR"];
+const refOf=k=>REF[k.replace(/[LR]$/,"")];
+const seen=k=>Object.keys(state.checkins).map(Number).sort((a,b)=>a-b).map(w=>state.checkins[w][k]).filter(v=>v!=null);
+// Each part uses its own measurement; unmeasured parts are estimated from weight (girth grows roughly with the square root of mass).
+const body=(pick,kg)=>Object.fromEntries(PARTS.map(k=>[k,pick(k)??refOf(k)*Math.sqrt(kg/REF.kg)]));
+// Differences from the average are drawn 1.5x so a few cm are visible. Torso width is girth over a front-to-depth factor; limbs are round.
+const wide=(k,v)=>{const r=refOf(k);return r*Math.max(.6,Math.min(1.7,1+1.5*(v/r-1)))};
+function person(s,c,l){
+ const H=HEIGHT,Y=f=>+(f*H).toFixed(1),w=k=>wide(k,s[k]),half={shoulders:5.2,chest:6,waist:6,hips:5.6};
+ const t=k=>w(k)/half[k],r=k=>w(k)/Math.PI/2,S=t("shoulders"),C=t("chest"),W=t("waist"),P=t("hips");
+ // A tube is a list of [centre x, height fraction, half width] sections joined into one outline.
+ const tube=p=>"M"+p.map(([x,y,h])=>(x-h).toFixed(1)+","+Y(y)).join("L")+"L"+[...p].reverse().map(([x,y,h])=>(x+h).toFixed(1)+","+Y(y)).join("L")+"Z";
+ // Facing the viewer, so the person's right side is drawn on the left.
+ const side=(g,R)=>{const a=r("arm"+R),fa=r("forearm"+R),th=r("thigh"+R),ca=r("calf"+R);
+  const xs=S-a,xe=Math.max(xs,C+a*.75+2.5,W+a*.75+3),xw=Math.max(xe+1,P+fa*.55+3),xt=Math.max(th,P-th),xk=Math.max(ca+1,xt*.8);
+  return tube([[g*xs,.19,a*1.05],[g*(xs+xe)/2,.29,a],[g*xe,.38,a*.75]])+tube([[g*xe,.38,fa*.8],[g*(xe*.7+xw*.3),.42,fa],[g*xw,.52,fa*.55]])+
+   tube([[g*xt,.49,th],[g*(xt*.6+xk*.4),.6,th*.95],[g*xk,.72,ca*.8],[g*xk,.8,ca],[g*xk,.96,ca*.5]])+`M${(g*xw).toFixed(1)},${Y(.55)}m-${fa*.7},0a${fa*.7},${fa*.7} 0 1 0 ${fa*1.4},0a${fa*.7},${fa*.7} 0 1 0 -${fa*1.4},0`};
+ const torso=tube([[0,.12,H*.035],[0,.17,S*.88],[0,.2,S],[0,.27,C],[0,.38,W],[0,.5,P]]);
+ return `<svg viewBox="${-H*.28} ${-H*.01} ${H*.56} ${H*1.12}" class="fig" aria-hidden="true"><g fill="${c}" stroke="${c}" stroke-width="${H*.012}" stroke-linejoin="round">`+
+  `<circle cx="0" cy="${Y(.065)}" r="${Y(.06)}"/><path d="${torso}${side(-1,"R")}${side(1,"L")}"/></g><text x="0" y="${Y(1.09)}" text-anchor="middle" style="font-size:${H*.1}px">${l}</text></svg>`};
 function chart(){
  const pts=[[0,BODY.start],...Object.keys(state.checkins).map(Number).sort((a,b)=>a-b).filter(w=>state.checkins[w].kg!=null).map(w=>[w+1,state.checkins[w].kg])];
  const cur=pts[pts.length-1][1],d=Math.round((cur-BODY.start)*10)/10;
@@ -251,23 +269,23 @@ function chart(){
  [0,4,8,12].forEach(i=>s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${i?"Wk "+i:"Start"}</text>`);
  s+=`<line x1="${X(0)}" y1="${Y(BODY.start)}" x2="${X(12)}" y2="${Y(BODY.goal)}" class="pace"/><text x="${X(12)}" y="${Y(BODY.goal)-6}" text-anchor="end">Goal ${BODY.goal} kg</text>`;
  s+=`<polyline points="${pts.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" class="line"/>`+pts.map((p,i)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${i===pts.length-1?5:3.5}"${i===pts.length-1?' class="now"':""}/>`).join("")+"</svg>";
- const f=fat(cur);
+ const start=body(k=>seen(k)[0]??START_M[k],BODY.start),now=body(k=>seen(k).at(-1)??START_M[k],cur);
  const msg=pts.length<2?"Enter your weight to start your line.":`Start ${BODY.start} kg → now ${cur} kg (${d>0?"+":""}${d} kg)`;
  const cheer=pts.length<2?"":d<0?`Down ${-d} kg. Keep going!`:d===0?"Holding steady. Stick with the plan.":`Up ${d} kg. One week doesn't make a trend: follow the meal plan and keep showing up.`;
- $("chart").innerHTML=`<p class="chartmsg">${msg}</p>${cheer?`<p class="note">${cheer}</p>`:""}<div class="chart">${s}<div class="figs">${person(fat(BODY.start),"var(--mute)","Start")}<div class="nowfig" id="nowfig"></div></div></div>`;
- animateFig(f,d<=0?"var(--good)":BODY.up);
+ $("chart").innerHTML=`<p class="chartmsg">${msg}</p>${cheer?`<p class="note">${cheer}</p>`:""}<div class="chart">${s}<div class="figs">${person(start,"var(--mute)","Start")}<div class="nowfig" id="nowfig"></div></div></div>`;
+ figS??=start;animateFig(now,d<=0?"var(--good)":BODY.up);
 }
 // The "Now" figure eases from its last shape to the new one, highlighted while it moves.
-let figF=fat(BODY.start),figRun=0;
+let figS=null,figRun=0;
 function animateFig(to,color){
- const el=$("nowfig"),from=figF,id=++figRun;
- if(Math.abs(to-from)<.005||matchMedia("(prefers-reduced-motion: reduce)").matches){figF=to;el.innerHTML=person(to,color,"Now");return}
+ const el=$("nowfig"),from=figS,id=++figRun,mix=t=>Object.fromEntries(PARTS.map(k=>[k,from[k]+(to[k]-from[k])*t]));
+ if(PARTS.every(k=>Math.abs(to[k]-from[k])<.05)||matchMedia("(prefers-reduced-motion: reduce)").matches){figS=to;el.innerHTML=person(to,color,"Now");return}
  el.innerHTML=person(from,color,"Now");el.classList.add("moving");
  const t0=performance.now(),dur=1200;
  const step=now=>{if(id!==figRun)return;const t=Math.min(1,(now-t0)/dur);if(t>=1)return;
-  figF=from+(to-from)*(1-Math.pow(1-t,3));el.innerHTML=person(figF,color,"Now");requestAnimationFrame(step)};
+  figS=mix(1-Math.pow(1-t,3));el.innerHTML=person(figS,color,"Now");requestAnimationFrame(step)};
  requestAnimationFrame(step);
- setTimeout(()=>{if(id!==figRun)return;figF=to;el.innerHTML=person(to,color,"Now");setTimeout(()=>{if(id===figRun)el.classList.remove("moving")},400)},dur);
+ setTimeout(()=>{if(id!==figRun)return;figS=to;el.innerHTML=person(to,color,"Now");setTimeout(()=>{if(id===figRun)el.classList.remove("moving")},400)},dur);
 }
 function checkin(){
  const c=state.checkins[week]||{},f=(k,l,u)=>`<label>${l} (${u})<input type="number" inputmode="decimal" step="0.1" min="0" data-f="${k}" value="${c[k]??""}"></label>`;
