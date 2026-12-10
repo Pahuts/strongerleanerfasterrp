@@ -203,16 +203,22 @@ function session(){
   (complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
 }
 function trend(){
- const parts=[["kg","kg"],["waist","cm"]].map(([f,u])=>{
+ const fields=[["kg","Weight","kg"],...MEASUREMENTS.map(([f,l])=>[f,l,"cm"])];
+ const parts=fields.map(([f,l,u])=>{
   const cur=(state.checkins[week]||{})[f];if(cur==null)return "";
   const first=Object.keys(state.checkins).map(Number).sort((a,b)=>a-b).find(w=>state.checkins[w][f]!=null);
-  if(first>=week)return "";const d=Math.round((cur-state.checkins[first][f])*10)/10;
-  return (d>0?"+":"")+d+" "+u+" since week "+(first+1)}).filter(Boolean);
+  if(first==null||first>=week)return "";const d=Math.round((cur-state.checkins[first][f])*10)/10;
+  return l+" "+(d>0?"+":"")+d+" "+u+" since week "+(first+1)}).filter(Boolean);
  const kg=(state.checkins[week]||{}).kg;
  if(kg!=null)parts.push(kg<=BODY.goal?"Goal weight reached!":(Math.round((kg-BODY.goal)*10)/10)+" kg to your 50 kg goal");
+ const c=state.checkins[week]||{};
+ LIMBS.forEach(([k,l])=>{const a=c[k+"L"],b=c[k+"R"];if(a==null||b==null)return;const g=Math.round(Math.abs(a-b)*10)/10;
+  parts.push(g?l+": "+(a>b?"left":"right")+" "+g+" cm bigger":l+": left and right even")});
  $("trend").textContent=parts.join(", ");
  chart();
 }
+const LIMBS=[["arm","Upper arm"],["forearm","Forearm"],["thigh","Thigh (quads)"],["calf","Calf"]];
+const MEASUREMENTS=[["waist","Waist"],["neck","Neck"],["shoulders","Shoulders"],["chest","Chest"],["hips","Hips / glutes"],...LIMBS.flatMap(([k,l])=>[[k+"L",l+", left"],[k+"R",l+", right"]])];
 // Starting weight, weekly target pace (kg per week) and optional goal weight for the trend chart.
 const BODY={start:55,goal:50,up:"var(--cardio)"};
 // Body shape from where the weight sits between start and goal: heavy near the start, slim only near the goal.
@@ -252,7 +258,7 @@ function animateFig(to,color){
 }
 function checkin(){
  const c=state.checkins[week]||{},f=(k,l,u)=>`<label>${l} (${u})<input type="number" inputmode="decimal" step="0.1" min="0" data-f="${k}" value="${c[k]??""}"></label>`;
- $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins, then measure your waist at the belly button. Goal: from 55 kg to 50 kg.</p><div class="fields">${f("kg","Weight","kg")}${f("waist","Waist","cm")}</div><p id="trend"></p><div id="chart"></div>`;
+ $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins. Measure in cm at the same spots each week; measure your waist at the belly button, hips / glutes at the widest part of your bum, and both sides of each limb, relaxed, at the widest point. Goal: from 55 kg to 50 kg.</p><div class="fields">${f("kg","Weight","kg")}${MEASUREMENTS.map(([k,l])=>f(k,l,"cm")).join("")}</div><p id="trend"></p><div id="chart"></div>`;
  trend();
 }
 const render=()=>{pickers();session();checkin();progress()};

@@ -214,18 +214,24 @@ function progress(){let c=0;for(let w=0;w<12;w++)for(let d=0;d<6;d++)if(complete
  $("weektext").textContent=(inPlan&&week===tw?"This week":"Week "+(week+1))+": "+n+" of 6 sessions done."+(n===6?" Full week. Brilliant.":"");
  $("today").hidden=!inPlan||(week===tw&&day===td)}
 function trend(){
- const parts=[["kg","kg"],["waist","cm"]].map(([f,u])=>{
+ const fields=[["kg","Weight","kg"],...MEASUREMENTS.map(([f,l])=>[f,l,"cm"])];
+ const parts=fields.map(([f,l,u])=>{
   const cur=(state.checkins[week]||{})[f];if(cur==null)return "";
   const first=Object.keys(state.checkins).map(Number).sort((a,b)=>a-b).find(w=>state.checkins[w][f]!=null);
-  if(first>=week)return "";const d=Math.round((cur-state.checkins[first][f])*10)/10;
-  return (d>0?"+":"")+d+" "+u+" since week "+(first+1)}).filter(Boolean);
+  if(first==null||first>=week)return "";const d=Math.round((cur-state.checkins[first][f])*10)/10;
+  return l+" "+(d>0?"+":"")+d+" "+u+" since week "+(first+1)}).filter(Boolean);
  const kg=(state.checkins[week]||{}).kg;
  if(kg!=null)parts.push(kg<=BODY.goal?"Goal weight reached!":(Math.round((kg-BODY.goal)*10)/10)+" kg to your 80 kg goal");
  const w=(state.checkins[week]||{}).waist;
  if(w!=null)parts.push(w<=91.5?"Waist goal reached!":(Math.round((w-91.5)*10)/10)+" cm to the waist goal");
+ const c=state.checkins[week]||{};
+ LIMBS.forEach(([k,l])=>{const a=c[k+"L"],b=c[k+"R"];if(a==null||b==null)return;const g=Math.round(Math.abs(a-b)*10)/10;
+  parts.push(g?l+": "+(a>b?"left":"right")+" "+g+" cm bigger":l+": left and right even")});
  $("trend").textContent=parts.join(", ");
  chart();
 }
+const LIMBS=[["arm","Upper arm"],["forearm","Forearm"],["thigh","Thigh (quads)"],["calf","Calf"]];
+const MEASUREMENTS=[["waist","Waist"],["neck","Neck"],["shoulders","Shoulders"],["chest","Chest"],["hips","Hips / glutes"],...LIMBS.flatMap(([k,l])=>[[k+"L",l+", left"],[k+"R",l+", right"]])];
 // Starting weight, weekly target pace (kg per week) and optional goal weight for the trend chart.
 const BODY={start:89,goal:80,up:"var(--run)"};
 // Body shape from where the weight sits between start and goal: heavy near the start, slim only near the goal.
@@ -265,7 +271,7 @@ function animateFig(to,color){
 }
 function checkin(){
  const c=state.checkins[week]||{},f=(k,l,u)=>`<label>${l} (${u})<input type="number" inputmode="decimal" step="0.1" min="0" data-f="${k}" value="${c[k]??""}"></label>`;
- $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins, then measure your waist at the belly button. Start: 183 cm, 89 kg, 94 cm waist. Goals: from 89 kg to 80 kg, and a waist under 91.5 cm (half your height).</p><div class="fields">${f("kg","Weight","kg")}${f("waist","Waist","cm")}</div><p id="trend"></p><div id="chart"></div><button class="pill" id="tomeals">See your meal plan</button>`;
+ $("checkin").innerHTML=`<h3>Week ${week+1} check-in</h3><p class="note">Average 3 or more morning weigh-ins. Measure in cm at the same spots each week; measure your waist at the belly button, hips / glutes at the widest part of your bum, and both sides of each limb, relaxed, at the widest point. Start: 183 cm, 89 kg, 94 cm waist. Goals: from 89 kg to 80 kg, and a waist under 91.5 cm (half your height).</p><div class="fields">${f("kg","Weight","kg")}${MEASUREMENTS.map(([k,l])=>f(k,l,"cm")).join("")}</div><p id="trend"></p><div id="chart"></div><button class="pill" id="tomeals">See your meal plan</button>`;
  trend();
 }
 function pickers(){
