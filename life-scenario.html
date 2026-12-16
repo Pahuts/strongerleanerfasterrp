@@ -175,6 +175,31 @@ th{font-size:13px;color:var(--mute);font-weight:500}td.r,th.r{text-align:right}
 <div class="scen"><div><b>Happy path</b><span id="hdesc"></span></div><div class="w"><b>Worst case</b><span id="wdesc"></span></div></div>
 <div class="wrap"><table id="stable"></table></div>
 </section>
+
+<style>
+.moon{background:radial-gradient(120% 90% at 85% 0%,#3b2a6b 0%,#14183a 45%,#070b1c 100%);color:#eef2ff;position:relative;overflow:hidden}
+.moon::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 72% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 38% 8%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 34%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 55% 26%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 22% 40%,#fff 50%,transparent 51%)}
+.moon>*{position:relative}.moon .note,.moon th,.moon small{color:#b9c2e6}.moon td,.moon th{border-color:rgba(255,255,255,.14)}
+.moon input{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
+.moon h2 span{color:#F0E442}
+#mladder td:not(:first-child),#mladder th:not(:first-child){text-align:right}#mladder td:first-child{font:800 20px var(--d)}
+#mladder tr.top td:first-child{color:#F0E442}
+.moon .tag.no{background:rgba(255,255,255,.12);color:#b9c2e6}
+.moon .chartbox{margin-top:14px}
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px}
+.need div{background:rgba(255,255,255,.07);border-radius:12px;padding:12px;border-top:4px solid #F0E442}
+.need b{display:block;font:800 26px/1.1 var(--d)}
+</style>
+<section class="card moon"><h2>Moonshot: the road to <span id="mtitle"></span> 🚀</h2>
+<p class="note" id="mdesc"></p>
+<div class="fields"><label>Net worth target<input id="moonTarget" type="number" inputmode="decimal" min="1" step="any"><small class="err" data-err="moonTarget"></small></label></div>
+<div class="wrap"><table id="mladder"><thead><tr><th>Net worth</th><th>Happy path</th><th>Worst case</th><th>Moonshot</th></tr></thead><tbody></tbody></table></div>
+<div class="chartbox"><canvas id="mchart" role="img" aria-label="Net worth over 50 years on a log scale, three scenarios"></canvas></div>
+<p class="note">Log scale: each grid line is 10× the one below, so ₱1M to ₱10M takes the same space as ₱100M to ₱1B.</p>
+<h3 style="margin-top:14px">What it would take</h3>
+<p class="note" id="mneednote"></p>
+<div class="need" id="mneed"></div>
+</section>
 </div>
 
 <style>
@@ -185,7 +210,7 @@ th{font-size:13px;color:var(--mute);font-weight:500}td.r,th.r{text-align:right}
 <details id="assump">
 <summary><h2>Assumptions</h2></summary>
 <p class="note">Every number the projections use. Changed values are outlined. Defaults are shown under each box.</p>
-<div class="wrap"><table id="atable"><thead><tr><th>Assumption</th><th>Happy path</th><th>Worst case</th></tr></thead><tbody></tbody></table></div>
+<div class="wrap"><table id="atable"><thead><tr><th>Assumption</th><th>Happy path</th><th>Worst case</th><th>Moonshot</th></tr></thead><tbody></tbody></table></div>
 <div class="fields" style="margin-top:12px"><label>Debt counts as high-interest from (% a year)<input id="highInterest" type="number" min="0" max="100" step="any"><small class="err" data-err="highInterest"></small></label></div>
 <p style="margin:12px 0 0"><button class="pill" id="resetA">Reset assumptions</button></p>
 <ul class="note" style="padding-left:20px">
@@ -211,6 +236,7 @@ th{font-size:13px;color:var(--mute);font-weight:500}td.r,th.r{text-align:right}
 <script>
 const E=BudgetEngine,KEY='budget-v1',$=id=>document.getElementById(id),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const CUR=['PHP','AUD','USD','EUR','GBP','NZD','SGD','CAD','HKD','JPY','INR'];
+const SN={happy:'happy path',worst:'worst case',moon:'moonshot'},YRS=E.MAX_MONTHS/12;
 const RISKL={conservative:'Conservative',balanced:'Balanced',growth:'Growth'};
 const AS=[['salaryGrowth','Salary growth','% a year'],['inflation','Inflation','% a year'],['investReturn','Investment return','% a year, blank = risk profile'],
 ['cashReturn','Savings account interest','% a year'],['overrun','Spending overrun','% more than planned'],['overrunOn','Overrun applies to',''],
@@ -221,13 +247,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ml=m=>m==0?'Now':new Date(Y0,M0+m-1,1).toLocaleDateString('en-AU',{month:'short',year:'numeric'});
 const mIdx=ym=>{if(!/^\d{4}-\d{2}$/.test(ym||''))return null;const[y,mo]=ym.split('-').map(Number),i=(y-Y0)*12+mo-1-M0+1;return i>=1?i:null};
 const css=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();
-let S=load(),P=null,fmt,fmtC,donut,nw;
+let S=load(),P=null,fmt,fmtC,donut,nw,mc;
 
 function fresh(){const d=E.defaults();return{salary:'',essentials:'',needsPct:d.needsPct,savePct:d.savePct,savings:'',debt:{balance:'',apr:''},currency:d.currency,
-  horizons:d.horizons.slice(),risk:d.risk,efMonths:d.efMonths,highInterest:d.highInterest,goals:[{name:'Car deposit',kind:'car',price:'',depositPct:20,date:''}],assumptions:{happy:{},worst:{}}}}
+  horizons:d.horizons.slice(),risk:d.risk,efMonths:d.efMonths,highInterest:d.highInterest,goals:[{name:'Car deposit',kind:'car',price:'',depositPct:20,date:''}],moonTarget:d.moonTarget,assumptions:{happy:{},worst:{},moon:{}}}}
 function load(){const f=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s=='object'){const a=s.assumptions||{};
   return{...f,...s,debt:{...f.debt,...s.debt},goals:Array.isArray(s.goals)?s.goals:f.goals,horizons:Array.isArray(s.horizons)&&s.horizons.length?s.horizons:f.horizons,
-  assumptions:{happy:{...a.happy},worst:{...a.worst}}}}}catch(e){}return f}
+  assumptions:{happy:{...a.happy},worst:{...a.worst},moon:{...a.moon}}}}}catch(e){}return f}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const input=()=>({...S,goals:S.goals.map(g=>({...g,targetMonth:mIdx(g.date)}))});
 const defA=(s,k)=>k=='investReturn'?E.RISK[S.risk][s]:E.SCENARIO[s][k];
@@ -236,13 +262,13 @@ const money=v=>fmt.format(Math.round(v)||0);
 /* Inputs that are built once */
 $('currency').innerHTML=CUR.map(c=>`<option>${c}</option>`).join('');
 $('risk').innerHTML=Object.keys(E.RISK).map(k=>`<label><input type="radio" name="risk" value="${k}">${RISKL[k]} <small>${E.RISK[k].happy}% / ${E.RISK[k].worst}%</small></label>`).join('');
-$('atable').tBodies[0].innerHTML=AS.map(([k,l,u])=>`<tr><td>${l}<small>${u}</small></td>`+['happy','worst'].map(s=>k=='overrunOn'
-  ?`<td><select data-s="${s}" data-k="${k}" aria-label="${l}, ${s=='happy'?'happy path':'worst case'}"><option value="wants">Wants only</option><option value="all">All spending</option></select><small>default ${defA(s,k)=='all'?'all spending':'wants only'}</small></td>`
-  :`<td><input type="number" step="any" data-s="${s}" data-k="${k}" aria-label="${l}, ${s=='happy'?'happy path':'worst case'}"><small data-def></small><small class="err" data-err="${s}.${k}"></small></td>`).join('')+'</tr>').join('');
+$('atable').tBodies[0].innerHTML=AS.map(([k,l,u])=>`<tr><td>${l}<small>${u}</small></td>`+E.SCEN.map(s=>k=='overrunOn'
+  ?`<td><select data-s="${s}" data-k="${k}" aria-label="${l}, ${SN[s]}"><option value="wants">Wants only</option><option value="all">All spending</option></select><small>default ${defA(s,k)=='all'?'all spending':'wants only'}</small></td>`
+  :`<td><input type="number" step="any" data-s="${s}" data-k="${k}" aria-label="${l}, ${SN[s]}"><small data-def></small><small class="err" data-err="${s}.${k}"></small></td>`).join('')+'</tr>').join('');
 
 function fill(){
   $('salary').value=S.salary;$('essentials').value=S.essentials;$('savings').value=S.savings;$('debtBalance').value=S.debt.balance;$('debtApr').value=S.debt.apr;
-  $('currency').value=S.currency;$('highInterest').value=S.highInterest;
+  $('currency').value=S.currency;$('moonTarget').value=S.moonTarget;$('highInterest').value=S.highInterest;
   $$('#risk input').forEach(i=>i.checked=i.value==S.risk);fillA();horizons();goals();
 }
 function fillA(){$$('#atable [data-k]').forEach(el=>{const{s,k}=el.dataset,v=S.assumptions[s][k],d=defA(s,k);
@@ -261,7 +287,7 @@ function goals(){$('goals').innerHTML=S.goals.map((g,i)=>`<div class="goal" data
 
 /* Events: every change updates state, saves and re-renders */
 document.addEventListener('input',e=>{const t=e.target,v=t.value;
-  if(t.id=='salary'||t.id=='essentials'||t.id=='savings'||t.id=='highInterest')S[t.id]=v;
+  if(t.id=='salary'||t.id=='essentials'||t.id=='savings'||t.id=='highInterest'||t.id=='moonTarget')S[t.id]=v;
   else if(t.id=='debtBalance')S.debt.balance=v;else if(t.id=='debtApr')S.debt.apr=v;
   else if(t.id=='currency')S.currency=v;
   else if(t.name=='risk'){S.risk=v;fillA()}
@@ -282,7 +308,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   else if(t.id=='addGoal'){S.goals.push({name:'Holiday',kind:'goal',target:'',date:''});goals()}
   else if(t.id=='addCar'){S.goals.push({name:'Car deposit',kind:'car',price:'',depositPct:20,date:''});goals()}
   else if(t.dataset.gx!=null){S.goals.splice(+t.dataset.gx,1);goals()}
-  else if(t.id=='resetA'){S.assumptions={happy:{},worst:{}};S.highInterest=E.defaults().highInterest;$('highInterest').value=S.highInterest;fillA()}
+  else if(t.id=='resetA'){S.assumptions={happy:{},worst:{},moon:{}};S.highInterest=E.defaults().highInterest;$('highInterest').value=S.highInterest;fillA()}
   else if(t.id=='clear'){if(!confirm('Clear everything you entered on this device?'))return;localStorage.removeItem(KEY);S=fresh();fill();render();return}
   else return;
   save();render();
@@ -309,7 +335,7 @@ function render(){
   if(!P.ok)return;
   const b=P.budget,h=P.scenarios.happy,w=P.scenarios.worst,v=P.input;
   $('warnings').innerHTML=P.warnings.map(x=>`<p class="warn">${esc(x)}</p>`).join('');
-  kpis(h,w);budget(b,h,w,v);goalResults(b,h,w,v);timeline(h,w);chart(h,w,v);compare(h,w,v);
+  kpis(h,w);budget(b,h,w,v);goalResults(b,h,w,v);timeline(h,w);chart(h,w,v);compare(h,w,v);moonshot(b,v);
 }
 function kpis(h,w){$('kpis').innerHTML=h.summary.map((x,i)=>{const y=w.summary[i],pc=x.totalSaved>0?Math.max(0,Math.min(100,y.totalSaved/x.totalSaved*100)):0;
   return`<div class="card kpi"><h3>Saved after ${x.years} year${x.years>1?'s':''}</h3><div class="two">
@@ -347,7 +373,7 @@ function budget(b,h,w,v){
     <td class="r">${at(h,k)}</td><td class="r">${at(w,k)}</td></tr>`).join('');
 }
 function goalResults(b,h,w,v){
-  const ef=k=>{const m=k.milestones.find(x=>x.key=='ef');return m?`month ${m.month} (${ml(m.month)})`:'not within 30 years'};
+  const ef=k=>{const m=k.milestones.find(x=>x.key=='ef');return m?`month ${m.month} (${ml(m.month)})`:`not within ${YRS} years`};
   const box=$('efgoal'),act=document.activeElement;
   if(!box.children.length)box.innerHTML=`<label class="lab">Goal #1<input type="text" value="Emergency fund" disabled></label>
     <label class="lab">Months of essentials<input id="efMonths" type="number" min="1" max="24" step="1"></label><p class="res" id="efres"></p><small class="err" data-err="efMonths"></small>`;
@@ -356,12 +382,12 @@ function goalResults(b,h,w,v){
   errors(P.errors);
   $$('#goals [data-g]').forEach(el=>{const i=+el.dataset.g,g=h.goals.find(x=>x.idx==i),gw=w.goals.find(x=>x.idx==i),r=el.querySelector('[data-res]');
     if(!g){r.innerHTML='';return}
-    const when=x=>x.month==null?'<span class="tag no">Not reachable in 30 years</span>':`<b>month ${x.month}</b> (${ml(x.month)})`+(x.late?` <span class="tag late">${x.late} months after target</span>`:x.targetMonth?' <span class="tag ok">on time</span>':'');
+    const when=x=>x.month==null?'<span class="tag no">Not reachable in ${YRS} years</span>':`<b>month ${x.month}</b> (${ml(x.month)})`+(x.late?` <span class="tag late">${x.late} months after target</span>`:x.targetMonth?' <span class="tag ok">on time</span>':'');
     r.innerHTML=`Target <b>${money(g.target)}</b>${S.goals[i].kind=='car'?` (${v.goals.find(x=>x.idx==i).depositPct}% of ${money(v.goals.find(x=>x.idx==i).price)})`:''}. Happy path: ${when(g)}. Worst case: ${when(gw)}.`})}
 function timeline(h,w){const C={starter:'ef',ef:'ef',debt:'debt',credit:'debt',invest:'inv',nw1:'happy'};
   const items=h.milestones.map(m=>{const x=w.milestones.find(y=>y.key==m.key);
     return`<li style="--c:${css(C[m.key]||'goal')}"><i></i><b>${m.month==0?'Now':'Month '+m.month}</b><span>${esc(m.label)}${m.month==0?' (from current savings)':''}</span>
-    <small>${ml(m.month)} · worst case ${x?(x.month==0?'now':'month '+x.month):'not within 30 years'}</small></li>`});
+    <small>${ml(m.month)} · worst case ${x?(x.month==0?'now':'month '+x.month):`not within ${YRS} years`}</small></li>`});
   // Worst-case-only milestones (e.g. paying off shortfall borrowing) are listed too.
   w.milestones.filter(m=>!h.milestones.some(x=>x.key==m.key)).forEach(m=>items.push(`<li style="--c:${css('worst')}"><i></i><b>Worst case, month ${m.month}</b><span>${esc(m.label)}</span><small>${ml(m.month)}</small></li>`));
   $('timeline').innerHTML=items.join('')||'<li><span>No milestones yet. Raise your savings to get started.</span></li>'}
@@ -400,7 +426,29 @@ function chart(h,w,v){if(!hasChart)return;const H=v.horizons[v.horizons.length-1
       tooltip:{callbacks:{title:c=>{const m=+c[0].label;return m==0?'Now':`Month ${m} · ${ml(m)}`},label:c=>` ${c.dataset.label}: ${money(c.raw)}`,
         footer:c=>c.length>1?'Gap: '+money(Math.abs(c[1].raw-c[0].raw)):''}}}}});return}
   nw.data.labels=L;nw.data.datasets.forEach((d,i)=>Object.assign(d,ds[i]));nw.update()}
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{theme();donut&&donut.destroy();nw&&nw.destroy();donut=nw=null;render()});
+/* Moonshot: when each scenario reaches each net worth rung, a 50-year log chart, and what the target would take. */
+const MC={happy:'#5aaee8',worst:'#f08a4b',moon:'#F0E442'};
+function moonshot(b,v){const M=P.moon,mo=v.assumptions.moon,rm=P.scenarios.moon.investReturn,sc=E.SCEN.map(s=>P.scenarios[s]);
+  $('mtitle').textContent=fmtC.format(M.target);
+  $('mdesc').textContent=`How far could you go in ${YRS} years? The moonshot is a stretch scenario: pay grows ${mo.salaryGrowth}% a year (promotions, a business, side income), every raise is invested, ${rm}% average return, ${mo.inflation}% inflation and no setbacks. Edit it in Assumptions.`;
+  const at=m=>m==null?`<span class="tag no">Not in ${YRS} years</span>`:m==0?'Now':`Year ${r1(m/12)} <small>${new Date(Y0,M0+m-1,1).getFullYear()}</small>`;
+  $('mladder').tBodies[0].innerHTML=M.ladder.map((l,i)=>`<tr${i==M.ladder.length-1?' class="top"':''}><td>${fmtC.format(l.amount)}${i==M.ladder.length-1?' 🌕':''}</td><td>${at(l.happy)}</td><td>${at(l.worst)}</td><td>${at(l.moon)}</td></tr>`).join('');
+  $('mneednote').textContent=`Investing alone at ${rm}% a year${v.savings?', starting from your current savings':''}, this is the monthly amount needed to reach ${fmtC.format(M.target)}. Today you put ${money(b.save)} a month toward savings and investing.`;
+  $('mneed').innerHTML=M.needed.map(n=>`<div><small>In ${n.years} years</small><b class="num">${money(n.monthly)}</b><small>a month${b.save>0?`, ${n.monthly/b.save>=10?Math.round(n.monthly/b.save):r1(n.monthly/b.save)}× today`:''}</small></div>`).join('');
+  if(!hasChart)return;
+  const L=[...Array(YRS+1).keys()],pt=s=>L.map(y=>{const x=s.rows[y*12].netWorth;return x>=1?x:null});
+  const ds=E.SCEN.map((s,i)=>({label:{happy:'Happy path',worst:'Worst case',moon:'Moonshot'}[s],data:pt(sc[i]),borderColor:MC[s],backgroundColor:MC[s],borderWidth:s=='moon'?3.5:2.5,
+    borderDash:s=='worst'?[7,5]:[],pointRadius:0,pointHoverRadius:5,tension:.25,spanGaps:false}));
+  ds.push({label:'Target',data:L.map(()=>M.target),borderColor:'rgba(255,255,255,.7)',borderDash:[2,4],borderWidth:1.5,pointRadius:0,pointHoverRadius:0});
+  const tick={color:'#b9c2e6'},grid={color:'rgba(255,255,255,.08)'};
+  if(!mc){mc=new Chart($('mchart'),{type:'line',data:{labels:L,datasets:ds},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    animation:{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:300},
+    scales:{x:{grid:{display:false},ticks:{...tick,maxRotation:0,callback:(val,i)=>i%10==0?(i==0?'Now':'Yr '+i):null}},
+      y:{type:'logarithmic',grid,ticks:{...tick,callback:x=>{const l=Math.log10(x);return Math.abs(l-Math.round(l))<1e-9?fmtC.format(x):null}}}},
+    plugins:{legend:{position:'bottom',labels:{color:'#eef2ff',usePointStyle:true,pointStyle:'line'}},
+      tooltip:{filter:c=>c.dataset.label!='Target',callbacks:{title:c=>{const y=+c[0].label;return y==0?'Now':`Year ${y} · ${Y0+y}`},label:c=>` ${c.dataset.label}: ${money(c.raw)}`}}}}});return}
+  mc.data.labels=L;mc.data.datasets.forEach((d,i)=>Object.assign(d,ds[i]));mc.update()}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{theme();donut&&donut.destroy();nw&&nw.destroy();mc&&mc.destroy();donut=nw=mc=null;render()});
 
 theme();fill();if(S.salary==='')$('salary').focus();render();
 </script>

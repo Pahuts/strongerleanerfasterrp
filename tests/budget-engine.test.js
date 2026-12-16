@@ -100,3 +100,23 @@ test('invalid inputs are rejected',()=>{
   assert.ok(E.validate({salary:5000,needsPct:80,savePct:30}).errors.savePct);
   assert.equal(E.validate({salary:5000,essentials:1000,needsPct:80,savePct:30}).errors.savePct,undefined);
 });
+
+test('moonshot ladder climbs in powers of 10 to the target and moonshot is fastest',()=>{
+  const p=E.plan({salary:30000});
+  assert.deepEqual(p.moon.ladder.map(l=>l.amount),[1e6,1e7,1e8,1e9]);
+  for(const l of p.moon.ladder)if(l.happy!=null)assert.ok(l.moon<=l.happy);
+  const m=p.moon.ladder.map(l=>l.moon);
+  assert.ok(m.every(x=>x!=null)&&m.every((x,i)=>i==0||x>=m[i-1]));
+  assert.equal(E.plan({salary:30000,moonTarget:2.5e8}).moon.ladder.at(-1).amount,2.5e8);
+  assert.ok(E.validate({salary:30000,moonTarget:-1}).errors.moonTarget);
+  finiteDeep(p.moon.needed);
+});
+
+test('monthly amount needed matches the future value formula',()=>{
+  assert.equal(E.needed(1200,1,0,0),100);
+  // 10% a year for 30 years: investing the result each month must grow to the target.
+  const pmt=E.needed(1e9,30,10,0),i=0.1/12;let bal=0;
+  for(let k=0;k<360;k++)bal=bal*(1+i)+pmt;
+  assert.ok(Math.abs(bal-1e9)<1);
+  assert.equal(E.needed(1e6,10,8,5e6),0);
+});

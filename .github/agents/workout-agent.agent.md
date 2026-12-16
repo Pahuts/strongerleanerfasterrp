@@ -20,7 +20,7 @@ You build and maintain the 12-week training plan pages in this repository. Follo
 - `index.html`: home page with a card per page. CRLF line endings.
 - `app-nav.js`: shared nav bar, included right after `<body>` on every page. When adding a page, add it here and as a card in `index.html`.
 - `life-scenario.html`: Budget and Wealth Planner. localStorage key `budget-v1`. Uses Chart.js 4.4.7 from jsDelivr (pinned with SRI). LF line endings.
-- `budget-engine.js`: the planner's pure, deterministic calculation module (UMD: `window.BudgetEngine` or `require`). Keep DOM, `Date` and randomness out of it.
+- `budget-engine.js`: the planner's pure, deterministic calculation module (UMD: `window.BudgetEngine` or `require`). Keep DOM, `Date` and randomness out of it. Scenarios are `happy`, `worst` and `moon` (moonshot), simulated over 50 years (`MAX_MONTHS` 600). Default currency PHP.
 - `tests/budget-engine.test.js`: run with `npm test` (`node --test`, no dependencies).
 - Pages are self-contained HTML files with inline CSS and one inline `<script>`. The only shared files are `app-nav.js`, plus `budget-engine.js` for the planner. There is no build step or framework.
 - Keep the existing compact JavaScript style (short names, dense one-liners), and keep each file's line endings.

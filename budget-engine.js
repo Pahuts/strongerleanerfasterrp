@@ -4,19 +4,22 @@
 'use strict';
 
 // Average annual investment return (%) for each risk profile, per scenario.
-const RISK={conservative:{happy:4,worst:1},balanced:{happy:6,worst:-1},growth:{happy:8,worst:-4}};
-const MAX_MONTHS=360,EPS=0.005;
+const RISK={conservative:{happy:4,worst:1,moon:7},balanced:{happy:6,worst:-1,moon:10},growth:{happy:8,worst:-4,moon:12}};
+// Simulate 50 years so long-range net worth milestones (up to the moonshot target) can be found.
+const MAX_MONTHS=600,EPS=0.005,SCEN=['happy','worst','moon'];
 
 const SCENARIO={
   happy:{salaryGrowth:3,inflation:2.5,overrun:0,overrunOn:'wants',investReturn:null,cashReturn:3,dropMonths:0,dropPct:0,dropStart:4,shocksPerYear:0,shockSize:1,borrowRate:18},
-  worst:{salaryGrowth:3,inflation:3.5,overrun:15,overrunOn:'wants',investReturn:null,cashReturn:1.5,dropMonths:3,dropPct:25,dropStart:4,shocksPerYear:1,shockSize:1,borrowRate:18}
+  worst:{salaryGrowth:3,inflation:3.5,overrun:15,overrunOn:'wants',investReturn:null,cashReturn:1.5,dropMonths:3,dropPct:25,dropStart:4,shocksPerYear:1,shockSize:1,borrowRate:18},
+  // Moonshot: fast career or business growth with every raise invested and no setbacks.
+  moon:{salaryGrowth:10,inflation:2.5,overrun:0,overrunOn:'wants',investReturn:null,cashReturn:4,dropMonths:0,dropPct:0,dropStart:4,shocksPerYear:0,shockSize:1,borrowRate:18}
 };
 
 function defaults(){return{
   salary:null,essentials:null,needsPct:50,savePct:20,savings:0,debt:{balance:0,apr:0},
   currency:'PHP',horizons:[1,3],risk:'balanced',efMonths:6,highInterest:7,
-  goals:[{name:'Car deposit',kind:'car',price:null,depositPct:20,target:null,targetMonth:null}],
-  assumptions:{happy:{...SCENARIO.happy},worst:{...SCENARIO.worst}}
+  goals:[{name:'Car deposit',kind:'car',price:null,depositPct:20,target:null,targetMonth:null}],moonTarget:1e9,
+  assumptions:{happy:{...SCENARIO.happy},worst:{...SCENARIO.worst},moon:{...SCENARIO.moon}}
 }}
 
 const num=v=>v===''||v==null?null:Number(v);
@@ -61,8 +64,10 @@ function validate(raw){
       v.goals.push({idx:i,name,kind:'goal',target:t,targetMonth:tm(g.targetMonth)});
     }
   });
+  const mt=num(x.moonTarget);
+  if(mt==null)v.moonTarget=d.moonTarget;else if(!fin(mt)||mt<=0||mt>1e15){e.moonTarget='Target must be more than 0.';v.moonTarget=d.moonTarget}else v.moonTarget=mt;
   v.assumptions={};
-  for(const s of ['happy','worst']){
+  for(const s of SCEN){
     const a={...SCENARIO[s],...((x.assumptions||{})[s]||{})},o={};
     for(const k in SCENARIO[s]){
       if(k=='investReturn'&&(a[k]===''||a[k]==null)){o[k]=null;continue}
@@ -191,16 +196,33 @@ function plan(raw){
   const val=validate(raw);
   if(val.errors.salary)return{ok:false,errors:val.errors};
   const v=val.value,b=budget(v),months=Math.max(MAX_MONTHS,v.horizons[v.horizons.length-1]*12),out={};
-  for(const s of ['happy','worst']){
+  for(const s of SCEN){
     const sim=simulate(v,b,s,months);
     out[s]={...sim,summary:summarise(sim,v.horizons)};
   }
+  const moon={target:v.moonTarget,
+    ladder:ladder(b.salary,v.moonTarget).map(amount=>({amount,...Object.fromEntries(SCEN.map(s=>[s,reach(out[s].rows,amount)]))})),
+    needed:[10,20,30,40].map(years=>({years,monthly:needed(v.moonTarget,years,out.moon.investReturn,v.savings)}))};
   const warnings=[];
   if(b.deficit>0)warnings.push('Essentials are more than your salary, so there is nothing left to save. Every month adds to a shortfall.');
   else if(b.save<=EPS)warnings.push('Your savings portion is 0. Move the savings slider up to start building wealth.');
   for(const g of out.happy.goals)if(g.month==null)warnings.push(`${g.name} is not reachable within ${months/12} years on this budget.`);
-  return{ok:true,errors:val.errors,input:v,budget:b,split:firstYearSplit(out.happy),scenarios:out,warnings};
+  return{ok:true,errors:val.errors,input:v,budget:b,split:firstYearSplit(out.happy),scenarios:out,moon,warnings};
 }
 
-return{RISK,SCENARIO,MAX_MONTHS,defaults,validate,budget,simulate,summarise,firstYearSplit,plan};
+// Net worth rungs: powers of 10 from just above a year's salary up to the target (target always last).
+function ladder(salary,target){
+  const out=[];for(let a=Math.pow(10,Math.max(0,Math.ceil(Math.log10(salary*12+1))));a<target&&out.length<12;a*=10)out.push(a);
+  out.push(target);return out;
+}
+// First month net worth reaches an amount, or null if never within the simulation.
+function reach(rows,amount){const r=rows.find(x=>x.netWorth>=amount);return r?r.month:null}
+/* Monthly investment needed to grow starting savings PV into FV in n months at i = r/12 a month:
+   FV = PV(1+i)^n + PMT × ((1+i)^n − 1) / i   →   PMT = (FV − PV(1+i)^n) × i / ((1+i)^n − 1) */
+function needed(fv,years,ratePct,pv){
+  const n=years*12,i=ratePct/100/12,g=Math.pow(1+i,n);
+  const p=i===0?(fv-pv)/n:(fv-pv*g)*i/(g-1);return Math.max(0,p);
+}
+
+return{RISK,SCENARIO,SCEN,MAX_MONTHS,defaults,validate,budget,simulate,summarise,firstYearSplit,ladder,reach,needed,plan};
 });
