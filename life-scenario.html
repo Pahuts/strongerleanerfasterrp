@@ -59,7 +59,7 @@ th{font-size:13px;color:var(--mute);font-weight:500}td.r,th.r{text-align:right}
 <h1>Budget &amp; Wealth Planner</h1>
 <p>Enter your take-home pay. You get a budget built to save and grow wealth, a timeline for your goals, and a happy path vs worst case outlook.</p>
 <label class="salary" for="salary">Net monthly salary (after tax)
-<div><span id="cursym">$</span><input id="salary" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 6000" autocomplete="off"></div>
+<div><span id="cursym">₱</span><input id="salary" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 6000" autocomplete="off"></div>
 <small class="err" data-err="salary"></small></label>
 </header>
 
@@ -210,7 +210,7 @@ th{font-size:13px;color:var(--mute);font-weight:500}td.r,th.r{text-align:right}
 <script src="budget-engine.js"></script>
 <script>
 const E=BudgetEngine,KEY='budget-v1',$=id=>document.getElementById(id),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const CUR=['AUD','PHP','USD','EUR','GBP','NZD','SGD','CAD','HKD','JPY','INR'];
+const CUR=['PHP','AUD','USD','EUR','GBP','NZD','SGD','CAD','HKD','JPY','INR'];
 const RISKL={conservative:'Conservative',balanced:'Balanced',growth:'Growth'};
 const AS=[['salaryGrowth','Salary growth','% a year'],['inflation','Inflation','% a year'],['investReturn','Investment return','% a year, blank = risk profile'],
 ['cashReturn','Savings account interest','% a year'],['overrun','Spending overrun','% more than planned'],['overrunOn','Overrun applies to',''],
@@ -299,7 +299,7 @@ const r1=x=>Math.round(x*10)/10;
 function errors(es){$$('[data-err]').forEach(el=>{const k=el.dataset.err,m=es[k]||'';
   el.textContent=k=='salary'&&S.salary===''?'':m;const inp=el.parentNode.querySelector('input');if(inp&&!el.closest('.goal'))inp.setAttribute('aria-invalid',!!m&&!(k=='salary'&&S.salary===''))})}
 function render(){
-  const cur=CUR.includes(S.currency)?S.currency:'AUD';
+  const cur=CUR.includes(S.currency)?S.currency:'PHP';
   fmt=new Intl.NumberFormat('en-AU',{style:'currency',currency:cur,currencyDisplay:'narrowSymbol',maximumFractionDigits:0});
   fmtC=new Intl.NumberFormat('en-AU',{style:'currency',currency:cur,currencyDisplay:'narrowSymbol',notation:'compact',maximumFractionDigits:1});
   $('cursym').textContent=(fmt.formatToParts(0).find(p=>p.type=='currency')||{}).value||'$';

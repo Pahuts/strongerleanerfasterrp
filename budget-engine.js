@@ -14,7 +14,7 @@ const SCENARIO={
 
 function defaults(){return{
   salary:null,essentials:null,needsPct:50,savePct:20,savings:0,debt:{balance:0,apr:0},
-  currency:'AUD',horizons:[1,3],risk:'balanced',efMonths:6,highInterest:7,
+  currency:'PHP',horizons:[1,3],risk:'balanced',efMonths:6,highInterest:7,
   goals:[{name:'Car deposit',kind:'car',price:null,depositPct:20,target:null,targetMonth:null}],
   assumptions:{happy:{...SCENARIO.happy},worst:{...SCENARIO.worst}}
 }}
