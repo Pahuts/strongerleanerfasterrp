@@ -1,13 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ronald's 12-Week Plan</title>
-<meta http-equiv="refresh" content="0; url=ronald-plan.html">
-<link rel="canonical" href="ronald-plan.html">
+<title>Stronger. Leaner. Faster.</title>
+<meta name="theme-color" content="#10212e">
+<meta name="description" content="Home for the 12-week training plans and the budget and wealth planner.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Home: hero, then one card per page. Add a card here when you add a page (and a link in app-nav.js). */
+:root{--bg:#f1f4f6;--card:#fff;--ink:#10212e;--mute:#546675;--line:#d5dee5;--hero:#10212e;--heroink:#f4f8fa;--d:'Barlow Condensed',Impact,sans-serif;--b:Barlow,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b141b;--card:#132330;--ink:#e8f0f5;--mute:#9db0bf;--line:#26394a;--hero:#1a3042}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--b)}
+main{max-width:960px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:24px}
+h1,h2{font-family:var(--d);margin:0;line-height:1.05}
+.hero{background:var(--hero);color:var(--heroink);border-radius:16px;padding:24px 20px;border-bottom:8px solid #E69F00}
+.hero h1{font-size:clamp(44px,11vw,76px);text-transform:uppercase}.hero p{margin:8px 0 0;opacity:.9}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.apps a{display:block;background:var(--card);color:inherit;text-decoration:none;border-radius:14px;padding:18px;border-top:6px solid var(--c);transition:transform .15s}
+.apps a:hover{transform:translateY(-2px)}.apps a:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.apps h2{font-size:28px}.apps p{margin:6px 0 0;color:var(--mute)}.apps span{display:inline-block;margin-top:10px;font-weight:700;color:var(--c)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-<p>Moved to <a href="ronald-plan.html">Ronald's 12-Week Plan</a>.</p>
+<script src="app-nav.js"></script>
+<main>
+<header class="hero"><h1>Stronger.<br>Leaner. Faster.</h1><p>Training plans for body and bank balance. Everything stays on this device.</p></header>
+<nav class="apps" aria-label="Pages">
+<a href="ronald-plan.html" style="--c:#c93f14"><h2>Ronald's 12 weeks</h2><p>Strength and running, 5 km under 30:00, 89 to 80 kg.</p><span>Open plan →</span></a>
+<a href="gaile-plan.html" style="--c:#c2366b"><h2>Gaile's 12 weeks</h2><p>Strength and cardio with the coach's 1,300 kcal meal plan.</p><span>Open plan →</span></a>
+<a href="life-scenario.html" style="--c:#0072B2"><h2>Budget &amp; Wealth Planner</h2><p>Enter your net salary. Get a budget, a goals timeline, and happy path vs worst case projections.</p><span>Open planner →</span></a>
+</nav>
+</main>
 </body>
 </html>

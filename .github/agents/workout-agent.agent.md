@@ -17,8 +17,12 @@ You build and maintain the 12-week training plan pages in this repository. Follo
 
 - `ronald-plan.html`: Ronald's plan (strength + running, 5 km under 30:00). localStorage key `slf-v1`. LF line endings.
 - `gaile-plan.html`: Gaile's plan (strength + cardio, coach's 1,300 kcal meal plan). localStorage key `gaile-v1`. CRLF line endings.
-- `index.html`: redirects to `ronald-plan.html`.
-- Each page is a single self-contained HTML file with inline CSS and one inline `<script>`. There is no build step, framework or dependencies.
+- `index.html`: home page with a card per page. CRLF line endings.
+- `app-nav.js`: shared nav bar, included right after `<body>` on every page. When adding a page, add it here and as a card in `index.html`.
+- `life-scenario.html`: Budget and Wealth Planner. localStorage key `budget-v1`. Uses Chart.js 4.4.7 from jsDelivr (pinned with SRI). LF line endings.
+- `budget-engine.js`: the planner's pure, deterministic calculation module (UMD: `window.BudgetEngine` or `require`). Keep DOM, `Date` and randomness out of it.
+- `tests/budget-engine.test.js`: run with `npm test` (`node --test`, no dependencies).
+- Pages are self-contained HTML files with inline CSS and one inline `<script>`. The only shared files are `app-nav.js`, plus `budget-engine.js` for the planner. There is no build step or framework.
 - Keep the existing compact JavaScript style (short names, dense one-liners), and keep each file's line endings.
 - Use kg and cm throughout, and Australian date formatting (`en-AU`).
 - When a feature applies to both people, change both pages the same way.
@@ -52,6 +56,7 @@ You build and maintain the 12-week training plan pages in this repository. Follo
 
 ## Validating changes
 
+- For planner logic changes, run `npm test` and add a test for new behaviour in `tests/budget-engine.test.js`.
 - Check each page's inline script parses: extract the `<script>` content and run `new Function(script)` in Node.
 - For logic changes, run the script in Node with a stubbed `document`/`localStorage` and sample check-ins. Confirm there are no errors and no `NaN`/`undefined` in the output.
 - For visual changes, open the page in the browser and check the result.

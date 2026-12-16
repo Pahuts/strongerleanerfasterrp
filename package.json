@@ -1,0 +1,8 @@
+{
+  "name": "strongerleanerfaster",
+  "private": true,
+  "description": "Static pages: workout plans and a budget and wealth planner. No build step.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget and Wealth Planner</title>
+<meta name="theme-color" content="#10212e">
+<meta name="description" content="Enter your net monthly salary to get a budget built for saving and wealth, a savings goals timeline, and happy path vs worst case projections.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Planner: salary in the header, then results (KPIs, budget, goals, timeline, net worth, scenarios), then assumptions. */
+:root{--bg:#f1f4f6;--card:#fff;--ink:#10212e;--mute:#546675;--line:#d5dee5;--hero:#10212e;--heroink:#f4f8fa;--accent:#E69F00;--bad:#b3261e;
+--happy:#0072B2;--worst:#D55E00;--gap:rgba(0,114,178,.14);--needs:#56B4E9;--wants:#CC79A7;--ef:#009E73;--debt:#D55E00;--goal:#E69F00;--inv:#0072B2;
+--d:'Barlow Condensed',Impact,sans-serif;--b:Barlow,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b141b;--card:#132330;--ink:#e8f0f5;--mute:#9db0bf;--line:#26394a;--hero:#1a3042;--bad:#ff8a80;
+--happy:#5aaee8;--worst:#f08a4b;--gap:rgba(90,174,232,.16);--inv:#3d8fd1}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--b)}
+main{max-width:960px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:24px}
+h1,h2,h3{font-family:var(--d);margin:0;line-height:1.05;text-wrap:balance}h2{font-size:30px;margin-bottom:10px}h3{font-size:22px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border-radius:14px;padding:18px}
+.note{color:var(--mute);font-size:15px;margin:6px 0}.num{font-variant-numeric:tabular-nums}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px}
+.pill.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.fields{display:flex;flex-wrap:wrap;gap:12px}
+.fields label,.lab{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:2px}
+input[type=number],input[type=text],input[type=month],select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:150px;min-width:0}
+input[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.err{color:var(--bad);font-size:13px;min-height:0}.err:empty{display:none}
+.warn{border-left:5px solid var(--accent);background:var(--card);border-radius:10px;padding:10px 14px;margin:0}
+details{border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:800 30px/1 var(--d);color:var(--mute)}details[open] summary::after{content:"\2212"}
+summary h2,summary h3{margin:0}details[open]>summary{margin-bottom:12px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500}td.r,th.r{text-align:right}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.wrap{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script src="app-nav.js"></script>
+<main>
+
+<style>
+.hero{background:var(--hero);color:var(--heroink);border-radius:16px;padding:24px 20px;border-bottom:8px solid var(--accent)}
+.hero h1{font-size:clamp(40px,10vw,68px);text-transform:uppercase}
+.hero p{margin:8px 0 0;opacity:.9}
+.salary{display:flex;flex-direction:column;gap:6px;margin-top:18px;font-weight:700}
+.salary div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:12px;padding:6px 12px;max-width:420px}
+.salary span{font:800 30px var(--d);opacity:.8}
+.salary input{flex:1;width:auto;background:transparent;border:0;color:var(--heroink);font:800 40px/1.1 var(--d);padding:4px 0}
+.salary input:focus{outline:none}.salary div:focus-within{outline:3px solid var(--accent)}
+.hero .err{color:#ffb4a9}
+</style>
+<header class="hero">
+<h1>Budget &amp; Wealth Planner</h1>
+<p>Enter your take-home pay. You get a budget built to save and grow wealth, a timeline for your goals, and a happy path vs worst case outlook.</p>
+<label class="salary" for="salary">Net monthly salary (after tax)
+<div><span id="cursym">$</span><input id="salary" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 6000" autocomplete="off"></div>
+<small class="err" data-err="salary"></small></label>
+</header>
+
+<style>
+.opts .fields{margin-top:6px}.opts fieldset{border:0;padding:0;margin:14px 0 0}.opts legend{font-size:14px;color:var(--mute);margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg label{border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:15px}
+.seg input{position:absolute;opacity:0;pointer-events:none}.seg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.seg label:has(input:focus-visible){outline:3px solid var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;background:var(--bg)}
+.chip input{width:52px;border:0;background:transparent;padding:4px 0;text-align:right}.chip button{border:0;background:none;padding:2px 8px;font-size:18px;color:var(--mute);line-height:1}
+</style>
+<section class="card opts">
+<details id="more">
+<summary><h3>More about you <span class="note">(optional, sensible defaults)</span></h3></summary>
+<div class="fields">
+<label>Monthly essentials<input id="essentials" type="number" inputmode="decimal" min="0" step="any" placeholder="50% of pay"><small>rent, bills, groceries, transport</small><small class="err" data-err="essentials"></small></label>
+<label>Current savings<input id="savings" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><small class="err" data-err="savings"></small></label>
+<label>Debt balance<input id="debtBalance" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><small class="err" data-err="debtBalance"></small></label>
+<label>Debt interest rate (% a year)<input id="debtApr" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="0"><small class="err" data-err="debtApr"></small></label>
+<label>Currency<select id="currency"></select></label>
+</div>
+<fieldset><legend>Risk profile for investing</legend><div class="seg" id="risk"></div></fieldset>
+<fieldset><legend>Projection horizons (years, 1 to 30)</legend><div class="chips" id="horizons"></div><small class="err" data-err="horizons"></small></fieldset>
+</details>
+</section>
+
+<section id="empty" class="card"><h2>Start with your salary</h2><p class="note">Type your net monthly salary above. Everything else has a default, and the plan updates as you type.</p></section>
+
+<div id="results" hidden>
+<div id="warnings" style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px"></div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.kpi h3{font-size:24px}.kpi .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kpi .two div{border-top:5px solid var(--happy);padding-top:6px}.kpi .two div.w{border-top-color:var(--worst);border-top-style:dashed}
+.kpi small{display:block;color:var(--mute);font-size:13px}.kpi b{display:block;font:800 30px/1.1 var(--d)}
+.kpi .rng{height:8px;border-radius:4px;background:var(--line);margin-top:12px;overflow:hidden}.kpi .rng i{display:block;height:100%;background:var(--worst)}
+</style>
+<section><h2>What you could have saved</h2><div class="kpis" id="kpis"></div>
+<p class="note">Saved = emergency fund + goal savings + investments. The bar shows the worst case as a share of the happy path.</p></section>
+
+<style>
+.budget{display:grid;gap:18px}@media (min-width:760px){.budget{grid-template-columns:280px 1fr}}
+.donut{position:relative;max-width:280px;width:100%;margin:0 auto;aspect-ratio:1}
+.donut .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+.donut .mid b{font:800 30px/1 var(--d)}.donut .mid small{color:var(--mute);font-size:13px;max-width:130px}
+.legend{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:14px}
+.slider{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin:8px 0}
+.slider input{grid-column:1/-1;width:100%;accent-color:var(--ink)}.slider b{font-variant-numeric:tabular-nums}
+#btable input{width:120px;text-align:right}
+.prio td:first-child{padding-left:14px}
+</style>
+<section class="card"><h2>Your monthly budget</h2>
+<p class="note" id="bnote"></p>
+<div class="budget">
+<div><div class="donut"><canvas id="donut" aria-label="Monthly budget split" role="img"></canvas><div class="mid"><b id="dmid"></b><small>a month to savings and investing</small></div></div>
+<ul class="legend" id="dlegend"></ul></div>
+<div>
+<div class="slider"><label for="needsPct">Needs</label><b id="needsOut"></b><input type="range" id="needsPct" min="0" max="100" step="1"></div>
+<div class="slider"><label for="savePct">Savings and investing</label><b id="saveOut"></b><input type="range" id="savePct" min="0" max="100" step="1"></div>
+<p class="note" id="wantsOut"></p><small class="err" data-err="savePct"></small>
+<div class="wrap"><table id="btable"><thead><tr><th>Category</th><th class="r">Monthly</th><th class="r">% of pay</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Edit any amount. Wants is what is left after needs and savings.</p>
+</div></div>
+<h3 style="margin-top:18px">Where your savings go, in order</h3>
+<p class="note">Each step is filled before the next. The donut above shows the average monthly split in year 1.</p>
+<div class="wrap"><table id="ptable"><thead><tr><th>Priority</th><th class="r">Target</th><th class="r">Happy path</th><th class="r">Worst case</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<style>
+.goal{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:12px 0;border-top:1px solid var(--line)}
+.goal .res{flex-basis:100%;font-size:14px;margin:0}.goal .res b{font-weight:700}
+.goal .x{border:1px solid var(--line);background:none;border-radius:8px;padding:8px 12px}
+.tag{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;background:var(--line)}
+.tag.late{background:var(--accent);color:#1b1300}.tag.no{background:var(--bad);color:#fff}.tag.ok{background:var(--ef);color:#fff}
+</style>
+<section class="card"><h2>Goals</h2>
+<div class="goal" id="efgoal"></div>
+<div id="goals"></div>
+<div class="chips" style="margin-top:12px"><button class="pill" id="addGoal">+ Add a goal</button><button class="pill" id="addCar">+ Add a car</button></div>
+</section>
+
+<style>
+.tl{list-style:none;margin:0;padding:6px 2px 14px;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x proximity}
+.tl li{flex:0 0 190px;scroll-snap-align:start;position:relative;padding:28px 14px 0 0}
+.tl li::before{content:"";position:absolute;top:9px;left:0;right:0;height:4px;background:var(--line)}
+.tl li:first-child::before{left:8px}.tl li:last-child::before{right:auto;width:0}
+.tl li i{position:absolute;top:2px;left:0;width:18px;height:18px;border-radius:50%;border:3px solid var(--card);background:var(--c,var(--ink));box-shadow:0 0 0 2px var(--c,var(--ink))}
+.tl b{display:block;font:800 20px/1.1 var(--d)}.tl span{display:block;font-size:14px;line-height:1.35;margin-top:2px}
+.tl small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+</style>
+<section class="card"><h2>Milestone timeline</h2>
+<p class="note">Happy path milestones, worked out from your budget. The worst case date is shown under each one.</p>
+<ol class="tl" id="timeline"></ol></section>
+
+<style>
+.chartbox{position:relative;height:320px}@media (min-width:760px){.chartbox{height:380px}}
+</style>
+<section class="card"><h2>Net worth over time</h2>
+<p class="note" id="nwnote"></p>
+<div class="chartbox"><canvas id="nw" role="img" aria-label="Net worth, happy path vs worst case"></canvas></div>
+</section>
+
+<style>
+.scen{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.scen div{border-radius:12px;padding:12px;background:var(--bg);font-size:14px;border-top:5px solid var(--happy)}.scen div.w{border-top:5px dashed var(--worst)}
+.scen b{display:block;font:800 20px var(--d)}
+#stable td:not(:first-child),#stable th:not(:first-child){text-align:right}
+#stable tr.h th{font:800 20px var(--d);color:var(--ink);padding-top:16px}
+</style>
+<section class="card"><h2>Happy path vs worst case</h2>
+<div class="scen"><div><b>Happy path</b><span id="hdesc"></span></div><div class="w"><b>Worst case</b><span id="wdesc"></span></div></div>
+<div class="wrap"><table id="stable"></table></div>
+</section>
+</div>
+
+<style>
+#atable input,#atable select{width:110px}#atable td small{display:block;color:var(--mute);font-size:12px}
+#atable .changed{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+</style>
+<section class="card">
+<details id="assump">
+<summary><h2>Assumptions</h2></summary>
+<p class="note">Every number the projections use. Changed values are outlined. Defaults are shown under each box.</p>
+<div class="wrap"><table id="atable"><thead><tr><th>Assumption</th><th>Happy path</th><th>Worst case</th></tr></thead><tbody></tbody></table></div>
+<div class="fields" style="margin-top:12px"><label>Debt counts as high-interest from (% a year)<input id="highInterest" type="number" min="0" max="100" step="any"><small class="err" data-err="highInterest"></small></label></div>
+<p style="margin:12px 0 0"><button class="pill" id="resetA">Reset assumptions</button></p>
+<ul class="note" style="padding-left:20px">
+<li>Monthly compounding on savings, investments and debt. Returns are smooth averages, not year-by-year swings.</li>
+<li>Spending rises with inflation each year. Pay rises go to savings, not to more spending.</li>
+<li>Goal money stays saved, so a goal is "affordable", not spent. Goal prices are not inflated.</li>
+<li>If a month comes up short, the money comes from the emergency fund, then goals, then investments, then borrowing.</li>
+<li>Amounts are in future (nominal) money, before any tax on returns.</li>
+</ul>
+</details>
+</section>
+
+<section class="card">
+<h2>Your data</h2>
+<p class="note">Everything stays in this browser (localStorage). Nothing is sent to a server.</p>
+<button class="pill" id="clear">Clear my data</button>
+<p class="note" style="margin-top:14px"><b>Disclaimer:</b> these are illustrative projections based on the assumptions above, not financial advice. Real returns, prices and income vary. Consider speaking to a licensed financial adviser before making decisions.</p>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
+<script src="budget-engine.js"></script>
+<script>
+const E=BudgetEngine,KEY='budget-v1',$=id=>document.getElementById(id),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const CUR=['AUD','PHP','USD','EUR','GBP','NZD','SGD','CAD','HKD','JPY','INR'];
+const RISKL={conservative:'Conservative',balanced:'Balanced',growth:'Growth'};
+const AS=[['salaryGrowth','Salary growth','% a year'],['inflation','Inflation','% a year'],['investReturn','Investment return','% a year, blank = risk profile'],
+['cashReturn','Savings account interest','% a year'],['overrun','Spending overrun','% more than planned'],['overrunOn','Overrun applies to',''],
+['dropMonths','Income drop','months'],['dropPct','Income drop size','% of pay lost'],['dropStart','Income drop starts','in month'],
+['shocksPerYear','Unexpected expenses','per year'],['shockSize','Each unexpected expense','months of essentials'],['borrowRate','Borrowing rate if short','% a year']];
+const T0=new Date(),Y0=T0.getFullYear(),M0=T0.getMonth();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ml=m=>m==0?'Now':new Date(Y0,M0+m-1,1).toLocaleDateString('en-AU',{month:'short',year:'numeric'});
+const mIdx=ym=>{if(!/^\d{4}-\d{2}$/.test(ym||''))return null;const[y,mo]=ym.split('-').map(Number),i=(y-Y0)*12+mo-1-M0+1;return i>=1?i:null};
+const css=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();
+let S=load(),P=null,fmt,fmtC,donut,nw;
+
+function fresh(){const d=E.defaults();return{salary:'',essentials:'',needsPct:d.needsPct,savePct:d.savePct,savings:'',debt:{balance:'',apr:''},currency:d.currency,
+  horizons:d.horizons.slice(),risk:d.risk,efMonths:d.efMonths,highInterest:d.highInterest,goals:[{name:'Car deposit',kind:'car',price:'',depositPct:20,date:''}],assumptions:{happy:{},worst:{}}}}
+function load(){const f=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s=='object'){const a=s.assumptions||{};
+  return{...f,...s,debt:{...f.debt,...s.debt},goals:Array.isArray(s.goals)?s.goals:f.goals,horizons:Array.isArray(s.horizons)&&s.horizons.length?s.horizons:f.horizons,
+  assumptions:{happy:{...a.happy},worst:{...a.worst}}}}}catch(e){}return f}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const input=()=>({...S,goals:S.goals.map(g=>({...g,targetMonth:mIdx(g.date)}))});
+const defA=(s,k)=>k=='investReturn'?E.RISK[S.risk][s]:E.SCENARIO[s][k];
+const money=v=>fmt.format(Math.round(v)||0);
+
+/* Inputs that are built once */
+$('currency').innerHTML=CUR.map(c=>`<option>${c}</option>`).join('');
+$('risk').innerHTML=Object.keys(E.RISK).map(k=>`<label><input type="radio" name="risk" value="${k}">${RISKL[k]} <small>${E.RISK[k].happy}% / ${E.RISK[k].worst}%</small></label>`).join('');
+$('atable').tBodies[0].innerHTML=AS.map(([k,l,u])=>`<tr><td>${l}<small>${u}</small></td>`+['happy','worst'].map(s=>k=='overrunOn'
+  ?`<td><select data-s="${s}" data-k="${k}" aria-label="${l}, ${s=='happy'?'happy path':'worst case'}"><option value="wants">Wants only</option><option value="all">All spending</option></select><small>default ${defA(s,k)=='all'?'all spending':'wants only'}</small></td>`
+  :`<td><input type="number" step="any" data-s="${s}" data-k="${k}" aria-label="${l}, ${s=='happy'?'happy path':'worst case'}"><small data-def></small><small class="err" data-err="${s}.${k}"></small></td>`).join('')+'</tr>').join('');
+
+function fill(){
+  $('salary').value=S.salary;$('essentials').value=S.essentials;$('savings').value=S.savings;$('debtBalance').value=S.debt.balance;$('debtApr').value=S.debt.apr;
+  $('currency').value=S.currency;$('highInterest').value=S.highInterest;
+  $$('#risk input').forEach(i=>i.checked=i.value==S.risk);fillA();horizons();goals();
+}
+function fillA(){$$('#atable [data-k]').forEach(el=>{const{s,k}=el.dataset,v=S.assumptions[s][k],d=defA(s,k);
+  if(document.activeElement!==el)el.value=v??d;el.classList.toggle('changed',v!=null);
+  const dd=el.parentNode.querySelector('[data-def]');if(dd)dd.textContent='default '+d+(k=='investReturn'?' ('+RISKL[S.risk].toLowerCase()+')':'')})}
+function horizons(){$('horizons').innerHTML=S.horizons.map((h,i)=>`<span class="chip"><input type="number" min="1" max="30" step="1" value="${esc(h)}" data-h="${i}" aria-label="Horizon ${i+1} in years">yr
+  <button data-hx="${i}" aria-label="Remove horizon"${S.horizons.length<2?' disabled':''}>×</button></span>`).join('')+(S.horizons.length<6?'<button class="pill" id="addH">+ Add</button>':'')}
+function goals(){$('goals').innerHTML=S.goals.map((g,i)=>`<div class="goal" data-g="${i}">
+  <label class="lab">${g.kind=='car'?'Car':'Goal'} name<input type="text" data-f="name" value="${esc(g.name)}" maxlength="40"></label>
+  ${g.kind=='car'?`<label class="lab">Car price<input type="number" inputmode="decimal" min="0" step="any" data-f="price" value="${esc(g.price)}" data-ph></label>
+  <label class="lab">Deposit %<input type="number" min="1" max="100" step="any" data-f="depositPct" value="${esc(g.depositPct)}"></label>`
+  :`<label class="lab">Target amount<input type="number" inputmode="decimal" min="0" step="any" data-f="target" value="${esc(g.target)}"></label>`}
+  <label class="lab">Target date (optional)<input type="month" data-f="date" value="${esc(g.date)}"></label>
+  <button class="x" data-gx="${i}" aria-label="Remove ${esc(g.name)}">Remove</button>
+  <p class="res" data-res></p><small class="err" data-err="goal${i}"></small></div>`).join('')}
+
+/* Events: every change updates state, saves and re-renders */
+document.addEventListener('input',e=>{const t=e.target,v=t.value;
+  if(t.id=='salary'||t.id=='essentials'||t.id=='savings'||t.id=='highInterest')S[t.id]=v;
+  else if(t.id=='debtBalance')S.debt.balance=v;else if(t.id=='debtApr')S.debt.apr=v;
+  else if(t.id=='currency')S.currency=v;
+  else if(t.name=='risk'){S.risk=v;fillA()}
+  else if(t.id=='needsPct'){S.needsPct=+v;if(S.needsPct+S.savePct>100)S.savePct=100-S.needsPct}
+  else if(t.id=='savePct'){S.savePct=Math.min(+v,S.essentials!==''&&S.salary>0?100:100-S.needsPct)}
+  else if(t.dataset.h!=null)S.horizons[+t.dataset.h]=v===''?'':+v;
+  else if(t.dataset.k){const{s,k}=t.dataset,d=defA(s,k);if(v===''||(k=='overrunOn'?v==d:+v==d))delete S.assumptions[s][k];else S.assumptions[s][k]=k=='overrunOn'?v:+v;t.classList.toggle('changed',k in S.assumptions[s])}
+  else if(t.dataset.f){const g=S.goals[+t.closest('[data-g]').dataset.g];g[t.dataset.f]=v}
+  else if(t.dataset.b)editBudget(t.dataset.b,v);
+  else if(t.id=='efMonths')S.efMonths=v;
+  else return;
+  save();render();
+});
+document.addEventListener('change',e=>{if(e.target.dataset.k)fillA()});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id=='addH'){S.horizons.push(Math.min(30,(Math.max(0,...S.horizons.map(Number).filter(n=>n>0))||0)+2));horizons()}
+  else if(t.dataset.hx!=null){S.horizons.splice(+t.dataset.hx,1);horizons()}
+  else if(t.id=='addGoal'){S.goals.push({name:'Holiday',kind:'goal',target:'',date:''});goals()}
+  else if(t.id=='addCar'){S.goals.push({name:'Car deposit',kind:'car',price:'',depositPct:20,date:''});goals()}
+  else if(t.dataset.gx!=null){S.goals.splice(+t.dataset.gx,1);goals()}
+  else if(t.id=='resetA'){S.assumptions={happy:{},worst:{}};S.highInterest=E.defaults().highInterest;$('highInterest').value=S.highInterest;fillA()}
+  else if(t.id=='clear'){if(!confirm('Clear everything you entered on this device?'))return;localStorage.removeItem(KEY);S=fresh();fill();render();return}
+  else return;
+  save();render();
+});
+// Editing the budget table: needs and savings are stored, wants is the remainder.
+function editBudget(k,v){const sal=+S.salary,n=+v;if(!(sal>0)||!(n>=0))return;const b=P.budget;
+  if(k=='needs'){if(S.essentials!=='')S.essentials=n;else{S.needsPct=r1(n/sal*100);if(S.needsPct+S.savePct>100)S.savePct=Math.max(0,r1(100-S.needsPct))}}
+  else if(k=='save')S.savePct=Math.min(r1(n/sal*100),r1(100-b.pct.needs));
+  else if(k=='wants')S.savePct=Math.max(0,r1(100-b.pct.needs-n/sal*100));
+  S.savePct=Math.max(0,Math.min(100,S.savePct));if(k=='needs'&&S.essentials!=='')$('essentials').value=S.essentials}
+const r1=x=>Math.round(x*10)/10;
+
+/* Rendering */
+function errors(es){$$('[data-err]').forEach(el=>{const k=el.dataset.err,m=es[k]||'';
+  el.textContent=k=='salary'&&S.salary===''?'':m;const inp=el.parentNode.querySelector('input');if(inp&&!el.closest('.goal'))inp.setAttribute('aria-invalid',!!m&&!(k=='salary'&&S.salary===''))})}
+function render(){
+  const cur=CUR.includes(S.currency)?S.currency:'AUD';
+  fmt=new Intl.NumberFormat('en-AU',{style:'currency',currency:cur,currencyDisplay:'narrowSymbol',maximumFractionDigits:0});
+  fmtC=new Intl.NumberFormat('en-AU',{style:'currency',currency:cur,currencyDisplay:'narrowSymbol',notation:'compact',maximumFractionDigits:1});
+  $('cursym').textContent=(fmt.formatToParts(0).find(p=>p.type=='currency')||{}).value||'$';
+  $$('[data-ph]').forEach(el=>el.placeholder=S.salary>0?'auto: '+Math.max(1000,Math.round(S.salary*8/1000)*1000):'');
+  P=E.plan(input());errors(P.errors||{});
+  $('results').hidden=!P.ok;$('empty').hidden=P.ok;
+  if(!P.ok)return;
+  const b=P.budget,h=P.scenarios.happy,w=P.scenarios.worst,v=P.input;
+  $('warnings').innerHTML=P.warnings.map(x=>`<p class="warn">${esc(x)}</p>`).join('');
+  kpis(h,w);budget(b,h,w,v);goalResults(b,h,w,v);timeline(h,w);chart(h,w,v);compare(h,w,v);
+}
+function kpis(h,w){$('kpis').innerHTML=h.summary.map((x,i)=>{const y=w.summary[i],pc=x.totalSaved>0?Math.max(0,Math.min(100,y.totalSaved/x.totalSaved*100)):0;
+  return`<div class="card kpi"><h3>Saved after ${x.years} year${x.years>1?'s':''}</h3><div class="two">
+  <div><small>Happy path</small><b class="num">${money(x.totalSaved)}</b><small>net worth ${money(x.netWorth)}</small></div>
+  <div class="w"><small>Worst case</small><b class="num">${money(y.totalSaved)}</b><small>net worth ${money(y.netWorth)}</small></div></div>
+  <div class="rng" title="Worst case is ${Math.round(pc)}% of the happy path"><i style="width:${pc}%"></i></div></div>`}).join('')}
+
+const SPLIT=[['needs','Needs'],['wants','Wants'],['ef','Emergency fund'],['debt','Debt repayment'],['goal','Goals'],['inv','Investing']];
+function budget(b,h,w,v){
+  const sp=P.split,vals=[b.needs,b.wants,sp.ef,sp.debt,sp.goals,sp.invest],sal=b.salary;
+  $('bnote').textContent=v.essentials!=null?`Needs are set from your essentials (${money(b.needs)}). Savings take ${Math.round(S.savePct)}% of pay where possible, and wants get the rest.`
+    :'Starting from the 50/30/20 rule: 50% needs, 30% wants, 20% savings and investing. Adjust the sliders to suit you.';
+  $('dmid').textContent=money(b.save);
+  $('dlegend').innerHTML=SPLIT.map(([k,l],i)=>vals[i]>0.5?`<li><span class="sw" style="background:${css(k)}"></span>${l} <b class="num">${money(vals[i])}</b></li>`:'').join('');
+  const np=$('needsPct'),fixed=v.essentials!=null;np.disabled=fixed;np.value=Math.round(b.pct.needs);$('savePct').value=S.savePct;
+  $('needsOut').textContent=`${Math.round(b.pct.needs)}% · ${money(b.needs)}`;$('saveOut').textContent=`${r1(b.pct.save)}% · ${money(b.save)}`;
+  $('wantsOut').textContent=`Wants: ${r1(b.pct.wants)}% · ${money(b.wants)}`+(fixed?'. Needs come from your essentials.':'');
+  const rows=[['needs','Needs <small class="note">rent, bills, groceries, transport</small>',b.needs],['wants','Wants <small class="note">eating out, shopping, fun</small>',b.wants],['save','Savings and investing',b.save]];
+  const tb=$('btable').tBodies[0],act=document.activeElement;
+  if(!tb.children.length)tb.innerHTML=rows.map(([k,l])=>`<tr><td><span class="sw" style="background:${css(k=='save'?'ef':k)}"></span>${l}</td><td class="r"><input type="number" min="0" step="any" data-b="${k}" aria-label="${k} per month"></td><td class="r num" data-p="${k}"></td></tr>`).join('')
+    +'<tr><td><b>Net salary</b></td><td class="r num"><b id="btotal"></b></td><td class="r">100%</td></tr>';
+  rows.forEach(([k,,a])=>{const i=tb.querySelector(`[data-b="${k}"]`);if(i!==act)i.value=Math.round(a);tb.querySelector(`[data-p="${k}"]`).textContent=r1(a/sal*100)+'%'});
+  $('btotal').textContent=money(sal);if(b.deficit>0)$('btotal').textContent+=` (short ${money(b.deficit)})`;
+  donutChart(vals);
+  // Priority table: each step's target and the month it is reached in each scenario.
+  const at=(s,k)=>{const m=s.milestones.find(x=>x.key==k);return m?`Month ${m.month} <small class="note">${ml(m.month)}</small>`:'<span class="tag no">Not reached</span>'};
+  const hi=v.debt.apr>=v.highInterest,dRow=v.debt.balance>0?[`Debt (${v.debt.apr}%)`,money(v.debt.balance)]:null,
+    pr=[['1. Starter emergency fund <small class="note">1 month of essentials</small>',money(b.essentials),'starter','ef'],
+    ...(dRow&&hi?[[`2. High-interest ${dRow[0]}`,dRow[1],'debt','debt']]:[]),
+    [`${dRow&&hi?3:2}. Full emergency fund <small class="note">${v.efMonths} months</small>`,money(b.essentials*v.efMonths),'ef','ef'],
+    ...(dRow&&!hi?[[`3. Low-interest ${dRow[0]}`,dRow[1],'debt','debt']]:[]),
+    ...h.goals.map((g,i)=>[`${(dRow?4:3)+i}. ${esc(g.name)}`,money(g.target),g.key,'goal']),
+    [`${(dRow?4:3)+h.goals.length}. Investing <small class="note">${h.investReturn}% / ${w.investReturn}% a year</small>`,'No limit','invest','inv']];
+  $('ptable').tBodies[0].innerHTML=pr.map(([l,t,k,c])=>`<tr class="prio"><td><span class="sw" style="background:${css(c)}"></span>${l}</td><td class="r num">${t}</td>
+    <td class="r">${at(h,k)}</td><td class="r">${at(w,k)}</td></tr>`).join('');
+}
+function goalResults(b,h,w,v){
+  const ef=k=>{const m=k.milestones.find(x=>x.key=='ef');return m?`month ${m.month} (${ml(m.month)})`:'not within 30 years'};
+  const box=$('efgoal'),act=document.activeElement;
+  if(!box.children.length)box.innerHTML=`<label class="lab">Goal #1<input type="text" value="Emergency fund" disabled></label>
+    <label class="lab">Months of essentials<input id="efMonths" type="number" min="1" max="24" step="1"></label><p class="res" id="efres"></p><small class="err" data-err="efMonths"></small>`;
+  if($('efMonths')!==act)$('efMonths').value=S.efMonths;
+  $('efres').innerHTML=`Target <b>${money(b.essentials*v.efMonths)}</b>. Fully funded in <b>${ef(h)}</b> on the happy path, ${ef(w)} in the worst case.`;
+  errors(P.errors);
+  $$('#goals [data-g]').forEach(el=>{const i=+el.dataset.g,g=h.goals.find(x=>x.idx==i),gw=w.goals.find(x=>x.idx==i),r=el.querySelector('[data-res]');
+    if(!g){r.innerHTML='';return}
+    const when=x=>x.month==null?'<span class="tag no">Not reachable in 30 years</span>':`<b>month ${x.month}</b> (${ml(x.month)})`+(x.late?` <span class="tag late">${x.late} months after target</span>`:x.targetMonth?' <span class="tag ok">on time</span>':'');
+    r.innerHTML=`Target <b>${money(g.target)}</b>${S.goals[i].kind=='car'?` (${v.goals.find(x=>x.idx==i).depositPct}% of ${money(v.goals.find(x=>x.idx==i).price)})`:''}. Happy path: ${when(g)}. Worst case: ${when(gw)}.`})}
+function timeline(h,w){const C={starter:'ef',ef:'ef',debt:'debt',credit:'debt',invest:'inv',nw1:'happy'};
+  const items=h.milestones.map(m=>{const x=w.milestones.find(y=>y.key==m.key);
+    return`<li style="--c:${css(C[m.key]||'goal')}"><i></i><b>${m.month==0?'Now':'Month '+m.month}</b><span>${esc(m.label)}${m.month==0?' (from current savings)':''}</span>
+    <small>${ml(m.month)} · worst case ${x?(x.month==0?'now':'month '+x.month):'not within 30 years'}</small></li>`});
+  // Worst-case-only milestones (e.g. paying off shortfall borrowing) are listed too.
+  w.milestones.filter(m=>!h.milestones.some(x=>x.key==m.key)).forEach(m=>items.push(`<li style="--c:${css('worst')}"><i></i><b>Worst case, month ${m.month}</b><span>${esc(m.label)}</span><small>${ml(m.month)}</small></li>`));
+  $('timeline').innerHTML=items.join('')||'<li><span>No milestones yet. Raise your savings to get started.</span></li>'}
+function compare(h,w,v){
+  const desc=(x,r)=>[`pay +${x.salaryGrowth}% a year`,
+    x.dropMonths&&x.dropPct?`pay −${x.dropPct}% for ${x.dropMonths} month${x.dropMonths==1?'':'s'} from month ${x.dropStart}`:'',
+    x.shocksPerYear&&x.shockSize?`${x.shocksPerYear} surprise bill${x.shocksPerYear==1?'':'s'} a year (${x.shockSize} month${x.shockSize==1?'':'s'} of essentials)`:'',
+    x.overrun?`${x.overrunOn=='all'?'all spending':'wants'} ${x.overrun}% over budget`:'',`${r}% investment return`,`${x.inflation}% inflation`].filter(Boolean).join(', ')+'.';
+  $('hdesc').textContent='Budget followed: '+desc(v.assumptions.happy,h.investReturn);
+  $('wdesc').textContent=desc(v.assumptions.worst,w.investReturn).replace(/^./,c=>c.toUpperCase());
+  const M=[['Total saved',x=>money(x.totalSaved)],['Investment value',x=>money(x.investValue)],['Debt',x=>money(x.debt)],['Net worth',x=>`<b>${money(x.netWorth)}</b>`],
+    ['Emergency fund',x=>x.efFunded?'<span class="tag ok">Funded</span>':`${Math.round(x.efPct)}% funded`],['Goals achieved',x=>x.goalsAchieved.length?esc(x.goalsAchieved.join(', ')):'None yet']];
+  $('stable').innerHTML=h.summary.map((x,i)=>`<tr class="h"><th>After ${x.years} year${x.years>1?'s':''}</th><th>Happy path</th><th>Worst case</th></tr>`+
+    M.map(([l,f])=>`<tr><td>${l}</td><td class="num">${f(x)}</td><td class="num">${f(w.summary[i])}</td></tr>`).join('')).join('')}
+
+/* Charts (Chart.js). If it fails to load, the numbers above still work. */
+const hasChart=typeof Chart!='undefined';
+if(!hasChart)$$('canvas').forEach(c=>c.insertAdjacentHTML('afterend','<p class="note">Charts could not load (are you offline?). All the numbers on this page still work.</p>'));
+function theme(){if(!hasChart)return;Chart.defaults.color=css('mute');Chart.defaults.borderColor=css('line');Chart.defaults.font.family=css('b')}
+function donutChart(vals){if(!hasChart)return;const cols=SPLIT.map(([k])=>css(k));
+  if(!donut){donut=new Chart($('donut'),{type:'doughnut',data:{labels:SPLIT.map(x=>x[1]),datasets:[{data:vals,backgroundColor:cols,borderColor:css('card'),borderWidth:2}]},
+    options:{cutout:'64%',animation:{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:400},plugins:{legend:{display:false},
+    tooltip:{callbacks:{label:c=>` ${c.label}: ${money(c.raw)} (${r1(c.raw/P.budget.salary*100)}%)`}}}}});return}
+  donut.data.datasets[0].data=vals;donut.data.datasets[0].backgroundColor=cols;donut.data.datasets[0].borderColor=css('card');donut.update()}
+function chart(h,w,v){if(!hasChart)return;const H=v.horizons[v.horizons.length-1]*12,L=[...Array(H+1).keys()];
+  const hd=h.rows.slice(0,H+1).map(r=>r.netWorth),wd=w.rows.slice(0,H+1).map(r=>r.netWorth),last=v.horizons[v.horizons.length-1];
+  $('nwnote').textContent=`After ${last} year${last>1?'s':''}: ${money(hd[H])} on the happy path vs ${money(wd[H])} in the worst case. The shaded area is the gap between them (${money(hd[H]-wd[H])}).`;
+  const ds=[{label:'Worst case',data:wd,borderColor:css('worst'),borderDash:[7,5],borderWidth:2.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:.25},
+    {label:'Happy path',data:hd,borderColor:css('happy'),backgroundColor:css('gap'),borderWidth:3,pointRadius:0,pointHoverRadius:5,fill:'-1',tension:.25}];
+  const pts=new Set(v.horizons.map(y=>y*12));ds.forEach(d=>{d.pointRadius=L.map(m=>pts.has(m)?4:0);d.pointBackgroundColor=d.borderColor});
+  if(!nw){nw=new Chart($('nw'),{type:'line',data:{labels:L,datasets:ds},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    animation:{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:300},
+    scales:{x:{grid:{display:false},ticks:{autoSkip:false,maxRotation:0,callback:(val,i)=>{const n=L.length-1,step=n<=36?12:n<=120?24:60;return i%step==0?(i==0?'Now':'Yr '+i/12):null}}},
+      y:{ticks:{callback:x=>fmtC.format(x)}}},
+    plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'line'}},
+      tooltip:{callbacks:{title:c=>{const m=+c[0].label;return m==0?'Now':`Month ${m} · ${ml(m)}`},label:c=>` ${c.dataset.label}: ${money(c.raw)}`,
+        footer:c=>c.length>1?'Gap: '+money(Math.abs(c[1].raw-c[0].raw)):''}}}}});return}
+  nw.data.labels=L;nw.data.datasets.forEach((d,i)=>Object.assign(d,ds[i]));nw.update()}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{theme();donut&&donut.destroy();nw&&nw.destroy();donut=nw=null;render()});
+
+theme();fill();if(S.salary==='')$('salary').focus();render();
+</script>
+</body>
+</html>
