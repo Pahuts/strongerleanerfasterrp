@@ -108,6 +108,7 @@ summary h2{margin:0}details[open] summary{margin-bottom:12px}
 .ladder{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
 .ladder button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .ladder button[aria-pressed="true"]{border:2px solid var(--lift);font-weight:700}
+.warm{background:var(--bg);border-radius:10px;padding:10px 14px;margin:0 0 12px}.warm summary{font-weight:700;cursor:pointer}.warm ol{margin:8px 0 0;padding-left:20px}.warm li{margin:4px 0}.warm small{display:block;color:var(--mute)}
 .meals{display:grid;gap:8px;margin:14px 0}.meals div,.shop{background:var(--card);border-radius:12px;padding:12px 14px}
 .meals b{display:block;font:700 18px var(--d)}.totals{font-weight:700;font-variant-numeric:tabular-nums}
 .macro{display:block;margin-top:4px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -122,11 +123,11 @@ summary h2{margin:0}details[open] summary{margin-bottom:12px}
 </section>
 
 <details>
-<summary><h2>Dip ladder</h2></summary>
-<p class="note">Tap your current step. You start on full dips (max 5 a set), strict pull-ups (max 6) and rows (max 10 a set), so sets stop 1 to 2 reps short of that. Reps rise in weeks 5 and 9. Move to step 5 once you hit 8 full dips on every set.</p>
-<ol class="ladder" id="ladder"></ol>
-<p>Pull-ups and chin-ups: start from a dead hang, chin over the bar, no kipping. Once every set hits the top of the range, lower for 3 seconds, then add a loaded backpack. Rows: walk your feet further out, then raise them. Legs: lower for 3 seconds, then add a loaded backpack.</p>
-<p><strong>Safety setup:</strong> use a non-slip floor and test the bars are stable before rowing under them. Check the pull-up bar is secure before every session. On dips, keep shoulders down and stop when upper arms are about level with the floor.</p>
+<summary><h2>Progressions</h2></summary>
+<p class="note">Each exercise climbs a ladder of harder versions, and your sessions show the step you pick here. Start at the step where you can do the bottom of the range with 1 to 2 reps to spare. Add a rep (or 5 s on holds) each week. When every set hits the top of the range in all that week's sessions, tap the next step and start again at the bottom. ★ marks skill work: do it first in the session, while you are fresh.</p>
+<div id="ladder"></div>
+<p>Starting points: max 5 full dips, 6 strict pull-ups, 10 rows. Pull-ups and chin-ups: start from a dead hang, chin over the bar, no kipping. Muscle-up: reach 8 strict pull-ups and 10 dips before step 3, and it needs a bar you can clear with your hips (not a doorway bar). Holds: end the set when your form breaks, not when the clock runs out.</p>
+<p><strong>Safety setup:</strong> use a non-slip floor and test the bars are stable before rowing under them. Check the pull-up bar is secure before every session. On dips, keep shoulders down and stop when upper arms are about level with the floor. Handstands: practise coming down safely (step a foot off the wall or cartwheel out) before holding.</p>
 </details>
 
 <style>
@@ -181,15 +182,42 @@ const r8="Zone 4: a run at 5:40 to 5:50 per km (7 to 8/10). Jog recoveries in zo
 const r10="Zone 4: a run at 5:45 to 5:55 per km (7/10). Jog recoveries in zone 1 to 2";
 const speedZones=["Zone 4: a hard, even run (7/10). Not a sprint",r4,r4,r4,r8,r8,r8,"Zone 4: a steady hard run (7 to 8/10). Even pace, not a race",r10,r10,
  "Zone 3 to 4: a run at 5:50 to 6:00 per km, close to goal pace (7/10). Jog recoveries in zone 1 to 2","Zone 3: quick but relaxed, a sharpener only (6/10). Walk recoveries"];
-// Rep ranges given as [weeks 1-4, weeks 5-8, weeks 9-12]. Start point: max 5 full dips, 6 strict pull-ups, 10 full rows per set.
-const lifts={A:[["Dips (use your ladder step)",4,["3 to 4","4 to 6","6 to 8"]],["Pull-ups, overhand grip",4,["3 to 4","4 to 5","5 to 7"]],["Split squats",3,"8 to 12 each leg"],["Push-ups, hands on bars",3,"8 to 15"],["Hanging knee raises",3,"8 to 12"]],
-B:[["Deficit push-ups, hands on bars",4,"8 to 15"],["Rows, 3 seconds lowering",4,["5 to 6","6 to 8","8 to 10"]],["Reverse lunges",3,"10 each leg"],["Single-leg glute bridge",3,"12 each leg"],["Pike push-ups",3,"6 to 10"],["Side plank",3,"30 s each side"]],
-C:[["Dips",3,["3 to 4","4 to 6","6 to 8"]],["Chin-ups, underhand grip",3,["3 to 4","4 to 6","6 to 8"]],["Rows under the bars",3,["6 to 8","8 to 10","10 to 12"]],["Support hold",3,"20 to 40 s"],["Close-grip push-ups",2,"near limit"],["Single-leg calf raises",3,"15"],["L-sit or tucked hold",4,"10 to 20 s"]]};
+// Progression tracks: [title, default step, skill?, steps as [name, reps]]. Defaults match a start of max 5 full dips, 6 strict pull-ups, 10 rows.
+const PROG={
+ dip:["Dips",3,0,[["Support hold, arms straight","20 to 30 s"],["Dip negatives, lower in 3 to 5 s","3 to 5"],["Feet-assisted dips","6 to 10"],["Full dips","3 to 8"],["Paused dips, 2 s at the bottom","5 to 8"],["Weighted dips, loaded backpack","5 to 8"]]],
+ pull:["Pull-ups and chin-ups",1,0,[["Negatives, lower in 3 to 5 s","3 to 5"],["Strict, from a dead hang","4 to 8"],["Slow, 3 s lowering","5 to 8"],["Weighted, loaded backpack","5 to 8"],["Archer, alternate sides","3 to 5 each side"]]],
+ row:["Rows under the bars",0,0,[["Rows, feet on the floor","8 to 12"],["Rows, feet raised","8 to 12"],["Feet-raised rows, 3 s lowering","6 to 10"],["Archer rows","5 to 8 each side"],["Tuck front lever rows","5 to 8"]]],
+ push:["Push-ups",1,0,[["Push-ups","8 to 15"],["Deficit push-ups, hands on bars","8 to 15"],["Feet-raised deficit push-ups","8 to 12"],["Pseudo planche push-ups","6 to 10"],["Archer push-ups","5 to 8 each side"]]],
+ legs:["Single-leg squat",0,0,[["Split squats","8 to 12 each leg"],["Rear-foot-elevated split squats","8 to 12 each leg"],["Rear-foot-elevated, loaded backpack","8 to 12 each leg"],["Assisted pistol squats, holding a support","5 to 8 each leg"],["Pistol squats","3 to 8 each leg"]]],
+ legr:["Hanging leg raise",0,0,[["Hanging knee raises","8 to 12"],["Hanging leg raises, knees bent","8 to 12"],["Hanging straight-leg raises","6 to 10"],["Toes to bar","5 to 10"]]],
+ mu:["Muscle-up",0,1,[["Chest-to-bar pull-ups","3 to 5"],["Explosive high pull-ups, bar to lower chest","3 to 5"],["Muscle-up negatives, lower in 3 to 5 s","2 to 4"],["Jumping muscle-ups","2 to 4"],["Strict muscle-ups","1 to 3"]]],
+ fl:["Front lever",0,1,[["Tuck front lever hold","8 to 15 s"],["Advanced tuck, back flat","8 to 15 s"],["One leg out","6 to 12 s"],["Straddle","5 to 10 s"],["Full front lever","3 to 8 s"]]],
+ hs:["Handstand push-up",0,1,[["Pike push-ups","6 to 10"],["Feet-raised pike push-ups","6 to 10"],["Wall handstand hold, chest to wall","20 to 45 s"],["Wall handstand push-up negatives","3 to 5"],["Wall handstand push-ups","3 to 8"]]],
+ lsit:["L-sit",0,1,[["Tucked L-sit on the bars","10 to 20 s"],["One leg out","10 to 20 s"],["Full L-sit","10 to 20 s"],["Full L-sit, longer holds","20 to 30 s"]]]};
+// Strength-day warm-up (RAMP: raise, mobilise, activate, then ramp-up sets). Shown above the checklist, not ticked, so tick positions stay put.
+const WARM=[["Skipping, jog on the spot or jumping jacks","2 min","Raise your heart rate and body temperature"],
+ ["Cat-cow","8 slow reps","Spine and posture: round fully, then arch fully"],
+ ["World's greatest stretch","4 each side","Hip flexors, hamstrings and upper back. Lunge, elbow to instep, then rotate and reach up"],
+ ["Thoracic open books","6 each side","Lie on your side, knees bent, open your top arm to the floor behind you"],
+ ["Wall slides","8 reps","Back, head and arms against the wall; slide arms up without your back arching. Counters rounded shoulders"],
+ ["Wrist circles and rocks","10 each way","On hands and knees, rock forward and back with fingers forward, then backward. For push-ups, handstands and L-sits"],
+ ["Deep squat hold","30 to 45 s","Elbows push knees out, chest up. Hips and ankles"],
+ ["Prone Y-T-W raises","5 of each","Face down, thumbs up, squeeze shoulder blades down and back. Upper-back posture muscles"],
+ ["Scapular pull-ups and scapular push-ups","8 of each","Straight arms; move only the shoulder blades. Switches on the shoulders for pulling and pressing"],
+ ["Dead bug","6 each side","Lower back stays flat on the floor"],
+ ["Ramp-up sets","2 easy sets","Your first exercise at about half the reps (or an easier step), resting 1 min"]];
+// [label or null, sets, track key or fixed reps]. Keep each day's item count and order: ticks are saved by position.
+const lifts={A:[[null,4,"dip"],["Pull-ups, overhand",4,"pull"],[null,3,"legs"],[null,3,"push"],[null,3,"legr"]],
+B:[[null,4,"push"],[null,4,"row"],["Reverse lunges",3,"10 each leg"],["Single-leg glute bridge",3,"12 each leg"],[null,3,"hs"],[null,3,"fl"]],
+C:[[null,3,"dip"],["Chin-ups, underhand",3,"pull"],[null,3,"row"],[null,3,"mu"],["Close-grip push-ups",2,"near limit"],["Single-leg calf raises",3,"15"],[null,4,"lsit"]]};
 const types=["lift","run","lift","run","lift","run","rest"],short=["Lift A","Easy","Lift B","Speed","Lift C","Long","Rest"];
 const lines=["Show up on the ordinary days. They are the ones that count.","One more good rep is how strong gets built.","Slow miles today buy fast miles later.","You do not need to feel ready. Start the warm-up.","Judge the week, not a single weigh-in.","Small, repeated and boring beats big and rare.","Rest is part of the plan. Take it without guilt.","Be the person who finishes what he scheduled."];
 let state={ticks:{},step:3};
 try{const s=JSON.parse(localStorage.getItem("slf-v1"));if(s&&s.ticks)state=s}catch(e){}
-state.checkins||={};state.start||="2026-12-09";
+// The old dip ladder saved its step in state.step; it carries over as the dip track.
+const fix=()=>{state.checkins||={};state.start||="2026-12-09";const p=state.prog||={};
+ for(const k in PROG){const n=PROG[k][3].length,ok=v=>Number.isInteger(v)&&v>=0&&v<n;if(!ok(p[k]))p[k]=k==="dip"&&ok(state.step)?state.step:PROG[k][1]}};
+fix();
 const save=()=>{try{localStorage.setItem("slf-v1",JSON.stringify(state))}catch(e){}};
 let START,names,diff,inPlan,tw,td,week,day;
 const date=(w,d)=>new Date(START+(w*7+d)*864e5).toLocaleDateString("en-AU",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"});
@@ -203,7 +231,9 @@ function setStart(){
  $("plan").innerHTML=runs.map((r,w)=>`<tr><td>${w+1}. ${date(w,0)}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
 }
 function items(w,d){
- if(types[d]==="lift"){const k=["A",,"B",,"C"][d],light=(w+1)%4===0;return {title:"Strength "+k,note:"5 minute warm-up. Rest 60 to 90 s. Keep 1 to 2 reps in reserve."+(light?" Lighter week: one set fewer.":""),list:lifts[k].map(x=>[x[0],(x[1]-(light?1:0))+" x "+(Array.isArray(x[2])?x[2][Math.min(2,Math.floor(w/4))]:x[2])])}}
+ if(types[d]==="lift"){const k=["A",,"B",,"C"][d],light=(w+1)%4===0;return {title:"Strength "+k,note:"Warm up first (about 12 min). Do ★ skill work first after that. Rest 2 to 3 min on skills, dips and pull-ups, 60 to 90 s on the rest. Keep 1 to 2 reps in reserve."+(light?" Lighter week: one set fewer.":""),
+  list:lifts[k].map(x=>{const t=PROG[x[2]],n=(x[1]-(light?1:0))+" x ";if(!t)return [x[0],n+x[2]];const s=t[3][state.prog[x[2]]];
+  return [(t[2]?"★ ":"")+(x[0]?x[0]+": "+s[0][0].toLowerCase()+s[0].slice(1):s[0]),n+s[1]]})}}
  if(d===1)return {title:"Easy run",note:"Conversational pace. Walk breaks are fine.",list:[["Easy run",runs[w][0],Z.easy]]};
  if(d===3)return {title:"Speed run",note:"Quality over heroics.",list:[["Warm-up jog","10 min",Z.warm],["Main set",runs[w][1],speedZones[w]],["Cool-down","5 min",Z.cool]]};
  if(d===5)return {title:w===11?"Race day: 5 km":"Long run",note:w===11?"Start steady. 6:00 per km gets you to 30:00, so aim just under.":"Slow and relaxed.",list:[[w===11?"5 km time trial":"Long easy run",runs[w][2],w===11?"Zone 4 to 5: race effort (9/10). Start at 6:00 per km, push the last km":Z.easy]]};
@@ -300,14 +330,16 @@ function pickers(){
 }
 function session(){
  const s=items(week,day);$("session").className=types[day]==="run"?"isrun":"";
- $("session").innerHTML=`<h3>${s.title}</h3><p class="note">${names[day]}, ${date(week,day)}. ${s.note}</p>`+s.list.map((x,i)=>{const k=week+"-"+day+"-"+i;return `<label><input type="checkbox" id="c${i}" data-k="${k}" ${state.ticks[k]?"checked":""}><span>${x[0]}${x[2]?`<small class="zone">${x[2]}</small>`:""}</span><b>${x[1]}</b></label>`}).join("")+(complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
+ $("session").innerHTML=`<h3>${s.title}</h3><p class="note">${names[day]}, ${date(week,day)}. ${s.note}</p>`+(types[day]==="lift"?`<details class="warm"${warmOpen?" open":""}><summary>Warm-up, about 12 min</summary><ol>${WARM.map(x=>`<li><b>${x[0]}</b> · ${x[1]}<small>${x[2]}</small></li>`).join("")}</ol></details>`:"")+s.list.map((x,i)=>{const k=week+"-"+day+"-"+i;return `<label><input type="checkbox" id="c${i}" data-k="${k}" ${state.ticks[k]?"checked":""}><span>${x[0]}${x[2]?`<small class="zone">${x[2]}</small>`:""}</span><b>${x[1]}</b></label>`}).join("")+(complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
 }
-function ladder(){$("ladder").innerHTML=["Support hold, arms straight, 30 s","Slow lowering only, 3 to 5 s","Feet-assisted dips","Full dips","Paused dips, then add a loaded backpack"].map((t,i)=>`<li><button data-s="${i}" aria-pressed="${i===state.step}">${i+1}. ${t}</button></li>`).join("")}
+let warmOpen=true;$("session").addEventListener("toggle",e=>{if(e.target.classList.contains("warm"))warmOpen=e.target.open},true);
+function ladder(){$("ladder").innerHTML=Object.entries(PROG).map(([k,t])=>`<h3>${t[0]}${t[2]?" ★":""}</h3><ol class="ladder">`+
+ t[3].map((s,i)=>`<li><button data-t="${k}" data-s="${i}" aria-pressed="${i===state.prog[k]}">${i+1}. ${s[0]} · ${s[1]}</button></li>`).join("")+"</ol>").join("")}
 const render=()=>{pickers();session();checkin();progress()};
 $("weeks").onclick=e=>{const b=e.target.closest("button");if(b){week=+b.dataset.w;render()}};
 $("days").onclick=e=>{const b=e.target.closest("button");if(b){day=+b.dataset.d;render()}};
 $("session").onchange=e=>{state.ticks[e.target.dataset.k]=e.target.checked;save();const id=e.target.id;render();$(id).focus()};
-$("ladder").onclick=e=>{const b=e.target.closest("button");if(b){state.step=+b.dataset.s;save();ladder()}};
+$("ladder").onclick=e=>{const b=e.target.closest("button");if(b){state.prog[b.dataset.t]=+b.dataset.s;save();ladder();render()}};
 $("today").onclick=()=>{week=tw;day=td;render()};
 $("start").onchange=e=>{if(!e.target.value)return;state.start=e.target.value;save();setStart();render()};
 $("checkin").onclick=e=>{if(e.target.id==="tomeals")$("mealbox").scrollIntoView({behavior:"smooth"})};
@@ -319,7 +351,7 @@ $("import").onclick=()=>$("file").click();
 $("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let s;
  try{s=JSON.parse(await f.text());if(!s||typeof s.ticks!=="object")throw 0}catch(err){alert("That file is not a valid backup.");return}
  if(!confirm("Replace the progress on this device with this backup?"))return;
- state=s;state.checkins||={};state.start||="2026-12-09";save();setStart();ladder();render();mealInputs();alert("Progress restored.")};
+ state=s;fix();save();setStart();ladder();render();mealInputs();alert("Progress restored.")};
 // Per 100 g cooked: [kcal, protein, fat, carbs]. Egg, fruit and shake are per piece/scoop (typical whey scoop with water).
 const FOOD={chicken:[165,31,3.6,0],rice:[130,2.7,.3,28],broc:[35,2.4,.4,7],oil:[884,0,100,0],egg:[72,6.3,4.8,.4],fruit:[90,1,.3,22],shake:[120,24,1.5,3]};
 const START_KG=89;
