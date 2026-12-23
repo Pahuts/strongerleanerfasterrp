@@ -126,7 +126,7 @@ summary h2{margin:0}details[open] summary{margin-bottom:12px}
 <summary><h2>Progressions</h2></summary>
 <p class="note">Each exercise climbs a ladder of harder versions, and your sessions show the step you pick here. Start at the step where you can do the bottom of the range with 1 to 2 reps to spare. Add a rep (or 5 s on holds) each week. When every set hits the top of the range in all that week's sessions, tap the next step and start again at the bottom. ★ marks skill work: do it first in the session, while you are fresh.</p>
 <div id="ladder"></div>
-<p>Starting points: max 5 full dips, 6 strict pull-ups, 10 rows. Pull-ups and chin-ups: start from a dead hang, chin over the bar, no kipping. Muscle-up: reach 8 strict pull-ups and 10 dips before step 3, and it needs a bar you can clear with your hips (not a doorway bar). Holds: end the set when your form breaks, not when the clock runs out.</p>
+<p>Starting points: max 5 full dips, 6 strict pull-ups, 10 rows. Pull-ups and chin-ups: start from a dead hang, chin over the bar, no kipping. Muscle-up: reach 8 strict pull-ups and 10 dips before step 3, and it needs a bar you can clear with your hips (not a doorway bar). Holds: end the set when your form breaks, not when the clock runs out. Jump rope opens each strength warm-up: move up a step once you finish every round that week with no more than 2 trips.</p>
 <p><strong>Safety setup:</strong> use a non-slip floor and test the bars are stable before rowing under them. Check the pull-up bar is secure before every session. On dips, keep shoulders down and stop when upper arms are about level with the floor. Handstands: practise coming down safely (step a foot off the wall or cartwheel out) before holding.</p>
 </details>
 
@@ -193,10 +193,14 @@ const PROG={
  mu:["Muscle-up",0,1,[["Chest-to-bar pull-ups","3 to 5"],["Explosive high pull-ups, bar to lower chest","3 to 5"],["Muscle-up negatives, lower in 3 to 5 s","2 to 4"],["Jumping muscle-ups","2 to 4"],["Strict muscle-ups","1 to 3"]]],
  fl:["Front lever",0,1,[["Tuck front lever hold","8 to 15 s"],["Advanced tuck, back flat","8 to 15 s"],["One leg out","6 to 12 s"],["Straddle","5 to 10 s"],["Full front lever","3 to 8 s"]]],
  hs:["Handstand push-up",0,1,[["Pike push-ups","6 to 10"],["Feet-raised pike push-ups","6 to 10"],["Wall handstand hold, chest to wall","20 to 45 s"],["Wall handstand push-up negatives","3 to 5"],["Wall handstand push-ups","3 to 8"]]],
- lsit:["L-sit",0,1,[["Tucked L-sit on the bars","10 to 20 s"],["One leg out","10 to 20 s"],["Full L-sit","10 to 20 s"],["Full L-sit, longer holds","20 to 30 s"]]]};
+ lsit:["L-sit",0,1,[["Tucked L-sit on the bars","10 to 20 s"],["One leg out","10 to 20 s"],["Full L-sit","10 to 20 s"],["Full L-sit, longer holds","20 to 30 s"]]],
+ rope:["Jump rope (warm-up)",0,1,[["Basic bounce, 30 s on, 30 s rest","4 rounds"],["Basic bounce, 45 s on, 15 s rest","4 rounds"],["Basic bounce, 1 min on, 15 s rest","3 rounds"],
+  ["Continuous, basic bounce and alternate-foot step","2 min"],["Continuous, alternate-foot step and high knees","3 min"],["Continuous with criss-cross tries","3 min"],
+  ["Easy rope, then double-under tries","2 min + 5 tries of 1 to 3"],["Double-unders in a row","2 min easy + 5 sets of 5 to 10"]]]};
 // Strength-day warm-up (RAMP: raise, mobilise, activate, then ramp-up sets). Shown above the checklist, not ticked, so tick positions stay put.
-const WARM=[["Skipping, jog on the spot or jumping jacks","2 min","Raise your heart rate and body temperature"],
- ["Cat-cow","8 slow reps","Spine and posture: round fully, then arch fully"],
+// Jump rope opens the warm-up at the step chosen in the rope progression.
+const warmList=()=>{const s=PROG.rope[3][state.prog.rope];return [["★ Jump rope: "+s[0][0].toLowerCase()+s[0].slice(1),s[1],"Raises heart rate and trains rhythm. Low bounces on the balls of your feet, elbows in, turn the rope with your wrists. Calves or shins sore from running? Jog on the spot instead"],...WARM]};
+const WARM=[ ["Cat-cow","8 slow reps","Spine and posture: round fully, then arch fully"],
  ["World's greatest stretch","4 each side","Hip flexors, hamstrings and upper back. Lunge, elbow to instep, then rotate and reach up"],
  ["Thoracic open books","6 each side","Lie on your side, knees bent, open your top arm to the floor behind you"],
  ["Wall slides","8 reps","Back, head and arms against the wall; slide arms up without your back arching. Counters rounded shoulders"],
@@ -231,7 +235,7 @@ function setStart(){
  $("plan").innerHTML=runs.map((r,w)=>`<tr><td>${w+1}. ${date(w,0)}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
 }
 function items(w,d){
- if(types[d]==="lift"){const k=["A",,"B",,"C"][d],light=(w+1)%4===0;return {title:"Strength "+k,note:"Warm up first (about 12 min). Do ★ skill work first after that. Rest 2 to 3 min on skills, dips and pull-ups, 60 to 90 s on the rest. Keep 1 to 2 reps in reserve."+(light?" Lighter week: one set fewer.":""),
+ if(types[d]==="lift"){const k=["A",,"B",,"C"][d],light=(w+1)%4===0;return {title:"Strength "+k,note:"Warm up first (12 to 15 min). Do ★ skill work first after that. Rest 2 to 3 min on skills, dips and pull-ups, 60 to 90 s on the rest. Keep 1 to 2 reps in reserve."+(light?" Lighter week: one set fewer.":""),
   list:lifts[k].map(x=>{const t=PROG[x[2]],n=(x[1]-(light?1:0))+" x ";if(!t)return [x[0],n+x[2]];const s=t[3][state.prog[x[2]]];
   return [(t[2]?"★ ":"")+(x[0]?x[0]+": "+s[0][0].toLowerCase()+s[0].slice(1):s[0]),n+s[1]]})}}
  if(d===1)return {title:"Easy run",note:"Conversational pace. Walk breaks are fine.",list:[["Easy run",runs[w][0],Z.easy]]};
@@ -330,7 +334,7 @@ function pickers(){
 }
 function session(){
  const s=items(week,day);$("session").className=types[day]==="run"?"isrun":"";
- $("session").innerHTML=`<h3>${s.title}</h3><p class="note">${names[day]}, ${date(week,day)}. ${s.note}</p>`+(types[day]==="lift"?`<details class="warm"${warmOpen?" open":""}><summary>Warm-up, about 12 min</summary><ol>${WARM.map(x=>`<li><b>${x[0]}</b> · ${x[1]}<small>${x[2]}</small></li>`).join("")}</ol></details>`:"")+s.list.map((x,i)=>{const k=week+"-"+day+"-"+i;return `<label><input type="checkbox" id="c${i}" data-k="${k}" ${state.ticks[k]?"checked":""}><span>${x[0]}${x[2]?`<small class="zone">${x[2]}</small>`:""}</span><b>${x[1]}</b></label>`}).join("")+(complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
+ $("session").innerHTML=`<h3>${s.title}</h3><p class="note">${names[day]}, ${date(week,day)}. ${s.note}</p>`+(types[day]==="lift"?`<details class="warm"${warmOpen?" open":""}><summary>Warm-up, about 12 to 15 min</summary><ol>${warmList().map(x=>`<li><b>${x[0]}</b> · ${x[1]}<small>${x[2]}</small></li>`).join("")}</ol></details>`:"")+s.list.map((x,i)=>{const k=week+"-"+day+"-"+i;return `<label><input type="checkbox" id="c${i}" data-k="${k}" ${state.ticks[k]?"checked":""}><span>${x[0]}${x[2]?`<small class="zone">${x[2]}</small>`:""}</span><b>${x[1]}</b></label>`}).join("")+(complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
 }
 let warmOpen=true;$("session").addEventListener("toggle",e=>{if(e.target.classList.contains("warm"))warmOpen=e.target.open},true);
 function ladder(){$("ladder").innerHTML=Object.entries(PROG).map(([k,t])=>`<h3>${t[0]}${t[2]?" ★":""}</h3><ol class="ladder">`+
