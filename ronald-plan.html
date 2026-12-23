@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ronald">
 <meta name="theme-color" content="#10212e">
-<meta name="claude:search" content="A 12-week home workout and 5 km running plan using dip bars. Pick a week and day to see the session, tick off exercises, and follow progress with motivating lines. Also a fitness tracker or sub-30 5K training plan.">
+<meta name="claude:search" content="A 12-week home workout and 5 km running plan using dip bars and a pull-up bar. Pick a week and day to see the session, tick off exercises, and follow progress with motivating lines. Also a fitness tracker or sub-30 5K training plan.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>
 /* Plan: bold race-day header, week and day picker, then the session as a checklist; reference below. */
@@ -123,10 +123,10 @@ summary h2{margin:0}details[open] summary{margin-bottom:12px}
 
 <details>
 <summary><h2>Dip ladder</h2></summary>
-<p class="note">Tap your current step. You start on full dips (max 5 a set) and rows (max 10 a set), so sets stop 1 to 2 reps short of that. Reps rise in weeks 5 and 9. Move to step 5 once you hit 8 full dips on every set.</p>
+<p class="note">Tap your current step. You start on full dips (max 5 a set), strict pull-ups (max 6) and rows (max 10 a set), so sets stop 1 to 2 reps short of that. Reps rise in weeks 5 and 9. Move to step 5 once you hit 8 full dips on every set.</p>
 <ol class="ladder" id="ladder"></ol>
-<p>Rows: walk your feet further out, then raise them. Legs: lower for 3 seconds, then add a loaded backpack.</p>
-<p><strong>Safety setup:</strong> use a non-slip floor and test the bars are stable before rowing under them. On dips, keep shoulders down and stop when upper arms are about level with the floor.</p>
+<p>Pull-ups and chin-ups: start from a dead hang, chin over the bar, no kipping. Once every set hits the top of the range, lower for 3 seconds, then add a loaded backpack. Rows: walk your feet further out, then raise them. Legs: lower for 3 seconds, then add a loaded backpack.</p>
+<p><strong>Safety setup:</strong> use a non-slip floor and test the bars are stable before rowing under them. Check the pull-up bar is secure before every session. On dips, keep shoulders down and stop when upper arms are about level with the floor.</p>
 </details>
 
 <style>
@@ -181,10 +181,10 @@ const r8="Zone 4: a run at 5:40 to 5:50 per km (7 to 8/10). Jog recoveries in zo
 const r10="Zone 4: a run at 5:45 to 5:55 per km (7/10). Jog recoveries in zone 1 to 2";
 const speedZones=["Zone 4: a hard, even run (7/10). Not a sprint",r4,r4,r4,r8,r8,r8,"Zone 4: a steady hard run (7 to 8/10). Even pace, not a race",r10,r10,
  "Zone 3 to 4: a run at 5:50 to 6:00 per km, close to goal pace (7/10). Jog recoveries in zone 1 to 2","Zone 3: quick but relaxed, a sharpener only (6/10). Walk recoveries"];
-// Rep ranges given as [weeks 1-4, weeks 5-8, weeks 9-12]. Start point: max 5 full dips, 10 full rows per set.
-const lifts={A:[["Dips (use your ladder step)",4,["3 to 4","4 to 6","6 to 8"]],["Rows under the bars",4,["6 to 8","8 to 10","10 to 12"]],["Split squats",3,"8 to 12 each leg"],["Push-ups, hands on bars",3,"8 to 15"],["Knee raises in support hold",3,"8 to 12"]],
+// Rep ranges given as [weeks 1-4, weeks 5-8, weeks 9-12]. Start point: max 5 full dips, 6 strict pull-ups, 10 full rows per set.
+const lifts={A:[["Dips (use your ladder step)",4,["3 to 4","4 to 6","6 to 8"]],["Pull-ups, overhand grip",4,["3 to 4","4 to 5","5 to 7"]],["Split squats",3,"8 to 12 each leg"],["Push-ups, hands on bars",3,"8 to 15"],["Hanging knee raises",3,"8 to 12"]],
 B:[["Deficit push-ups, hands on bars",4,"8 to 15"],["Rows, 3 seconds lowering",4,["5 to 6","6 to 8","8 to 10"]],["Reverse lunges",3,"10 each leg"],["Single-leg glute bridge",3,"12 each leg"],["Pike push-ups",3,"6 to 10"],["Side plank",3,"30 s each side"]],
-C:[["Dips",3,["3 to 4","4 to 6","6 to 8"]],["Rows",4,["6 to 8","8 to 10","10 to 12"]],["Support hold",3,"20 to 40 s"],["Close-grip push-ups",2,"near limit"],["Single-leg calf raises",3,"15"],["L-sit or tucked hold",4,"10 to 20 s"]]};
+C:[["Dips",3,["3 to 4","4 to 6","6 to 8"]],["Chin-ups, underhand grip",3,["3 to 4","4 to 6","6 to 8"]],["Rows under the bars",3,["6 to 8","8 to 10","10 to 12"]],["Support hold",3,"20 to 40 s"],["Close-grip push-ups",2,"near limit"],["Single-leg calf raises",3,"15"],["L-sit or tucked hold",4,"10 to 20 s"]]};
 const types=["lift","run","lift","run","lift","run","rest"],short=["Lift A","Easy","Lift B","Speed","Lift C","Long","Rest"];
 const lines=["Show up on the ordinary days. They are the ones that count.","One more good rep is how strong gets built.","Slow miles today buy fast miles later.","You do not need to feel ready. Start the warm-up.","Judge the week, not a single weigh-in.","Small, repeated and boring beats big and rare.","Rest is part of the plan. Take it without guilt.","Be the person who finishes what he scheduled."];
 let state={ticks:{},step:3};
