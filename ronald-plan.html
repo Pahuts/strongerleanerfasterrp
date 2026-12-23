@@ -108,7 +108,7 @@ summary h2{margin:0}details[open] summary{margin-bottom:12px}
 .ladder{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
 .ladder button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .ladder button[aria-pressed="true"]{border:2px solid var(--lift);font-weight:700}
-.warm{background:var(--bg);border-radius:10px;padding:10px 14px;margin:0 0 12px}.warm summary{font-weight:700;cursor:pointer}.warm ol{margin:8px 0 0;padding-left:20px}.warm li{margin:4px 0}.warm small{display:block;color:var(--mute)}
+.warm{background:var(--bg);border-radius:10px;padding:10px 14px;margin:0 0 12px}.warm summary{font-weight:700;cursor:pointer}.warm ol{margin:8px 0 0;padding-left:20px}.warm li{margin:4px 0}.warm small{display:block;color:var(--mute)}.warm a{color:var(--lift);font-size:14px;font-weight:700;white-space:nowrap}
 .meals{display:grid;gap:8px;margin:14px 0}.meals div,.shop{background:var(--card);border-radius:12px;padding:12px 14px}
 .meals b{display:block;font:700 18px var(--d)}.totals{font-weight:700;font-variant-numeric:tabular-nums}
 .macro{display:block;margin-top:4px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -199,16 +199,16 @@ const PROG={
   ["Easy rope, then double-under tries","2 min + 5 tries of 1 to 3"],["Double-unders in a row","2 min easy + 5 sets of 5 to 10"]]]};
 // Strength-day warm-up (RAMP: raise, mobilise, activate, then ramp-up sets). Shown above the checklist, not ticked, so tick positions stay put.
 // Jump rope opens the warm-up at the step chosen in the rope progression.
-const warmList=()=>{const s=PROG.rope[3][state.prog.rope];return [["★ Jump rope: "+s[0][0].toLowerCase()+s[0].slice(1),s[1],"Raises heart rate and trains rhythm. Low bounces on the balls of your feet, elbows in, turn the rope with your wrists. Calves or shins sore from running? Jog on the spot instead"],...WARM]};
-const WARM=[ ["Cat-cow","8 slow reps","Spine and posture: round fully, then arch fully"],
- ["World's greatest stretch","4 each side","Hip flexors, hamstrings and upper back. Lunge, elbow to instep, then rotate and reach up"],
- ["Thoracic open books","6 each side","Lie on your side, knees bent, open your top arm to the floor behind you"],
- ["Wall slides","8 reps","Back, head and arms against the wall; slide arms up without your back arching. Counters rounded shoulders"],
- ["Wrist circles and rocks","10 each way","On hands and knees, rock forward and back with fingers forward, then backward. For push-ups, handstands and L-sits"],
- ["Deep squat hold","30 to 45 s","Elbows push knees out, chest up. Hips and ankles"],
- ["Prone Y-T-W raises","5 of each","Face down, thumbs up, squeeze shoulder blades down and back. Upper-back posture muscles"],
- ["Scapular pull-ups and scapular push-ups","8 of each","Straight arms; move only the shoulder blades. Switches on the shoulders for pulling and pressing"],
- ["Dead bug","6 each side","Lower back stays flat on the floor"],
+const warmList=()=>{const s=PROG.rope[3][state.prog.rope];return [["★ Jump rope: "+s[0][0].toLowerCase()+s[0].slice(1),s[1],"Raises heart rate and trains rhythm. Low bounces on the balls of your feet, elbows in, turn the rope with your wrists. Calves or shins sore from running? Jog on the spot instead",["jump rope for beginners basic bounce","jump rope for beginners basic bounce","jump rope for beginners basic bounce","jump rope alternate foot step tutorial","jump rope alternate foot step high knees tutorial","jump rope criss cross tutorial","double unders tutorial for beginners","double unders tutorial for beginners"][state.prog.rope]],...WARM]};
+const WARM=[ ["Cat-cow","8 slow reps","Spine and posture: round fully, then arch fully","how to do cat cow exercise"],
+ ["World's greatest stretch","4 each side","Hip flexors, hamstrings and upper back. Lunge, elbow to instep, then rotate and reach up","worlds greatest stretch how to"],
+ ["Thoracic open books","6 each side","Lie on your side, knees bent, open your top arm to the floor behind you","thoracic open book stretch how to"],
+ ["Wall slides","8 reps","Back, head and arms against the wall; slide arms up without your back arching. Counters rounded shoulders","wall slides exercise posture how to"],
+ ["Wrist circles and rocks","10 each way","On hands and knees, rock forward and back with fingers forward, then backward. For push-ups, handstands and L-sits","wrist warm up for calisthenics handstand"],
+ ["Deep squat hold","30 to 45 s","Elbows push knees out, chest up. Hips and ankles","deep squat hold mobility how to"],
+ ["Prone Y-T-W raises","5 of each","Face down, thumbs up, squeeze shoulder blades down and back. Upper-back posture muscles","prone Y T W raises how to"],
+ ["Scapular pull-ups and scapular push-ups","8 of each","Straight arms; move only the shoulder blades. Switches on the shoulders for pulling and pressing","scapular pull ups and scapular push ups tutorial"],
+ ["Dead bug","6 each side","Lower back stays flat on the floor","dead bug exercise proper form"],
  ["Ramp-up sets","2 easy sets","Your first exercise at about half the reps (or an easier step), resting 1 min"]];
 // [label or null, sets, track key or fixed reps]. Keep each day's item count and order: ticks are saved by position.
 const lifts={A:[[null,4,"dip"],["Pull-ups, overhand",4,"pull"],[null,3,"legs"],[null,3,"push"],[null,3,"legr"]],
@@ -334,7 +334,7 @@ function pickers(){
 }
 function session(){
  const s=items(week,day);$("session").className=types[day]==="run"?"isrun":"";
- $("session").innerHTML=`<h3>${s.title}</h3><p class="note">${names[day]}, ${date(week,day)}. ${s.note}</p>`+(types[day]==="lift"?`<details class="warm"${warmOpen?" open":""}><summary>Warm-up, about 12 to 15 min</summary><ol>${warmList().map(x=>`<li><b>${x[0]}</b> · ${x[1]}<small>${x[2]}</small></li>`).join("")}</ol></details>`:"")+s.list.map((x,i)=>{const k=week+"-"+day+"-"+i;return `<label><input type="checkbox" id="c${i}" data-k="${k}" ${state.ticks[k]?"checked":""}><span>${x[0]}${x[2]?`<small class="zone">${x[2]}</small>`:""}</span><b>${x[1]}</b></label>`}).join("")+(complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
+ $("session").innerHTML=`<h3>${s.title}</h3><p class="note">${names[day]}, ${date(week,day)}. ${s.note}</p>`+(types[day]==="lift"?`<details class="warm"${warmOpen?" open":""}><summary>Warm-up, about 12 to 15 min</summary><ol>${warmList().map(x=>`<li><b>${x[0]}</b> · ${x[1]}${x[3]?` <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[3])}" target="_blank" rel="noopener">▶ How to</a>`:""}<small>${x[2]}</small></li>`).join("")}</ol></details>`:"")+s.list.map((x,i)=>{const k=week+"-"+day+"-"+i;return `<label><input type="checkbox" id="c${i}" data-k="${k}" ${state.ticks[k]?"checked":""}><span>${x[0]}${x[2]?`<small class="zone">${x[2]}</small>`:""}</span><b>${x[1]}</b></label>`}).join("")+(complete(week,day)?'<p id="done">Session done. That is another one in the bank.</p>':"");
 }
 let warmOpen=true;$("session").addEventListener("toggle",e=>{if(e.target.classList.contains("warm"))warmOpen=e.target.open},true);
 function ladder(){$("ladder").innerHTML=Object.entries(PROG).map(([k,t])=>`<h3>${t[0]}${t[2]?" ★":""}</h3><ol class="ladder">`+
